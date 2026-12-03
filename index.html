@@ -136,7 +136,7 @@
 <main id="app"></main>
 
 <section id="room">
-  <div class="sechead"><h2>غرفة الشات</h2><span class="note">أحمد + Instinct + كل الوكلاء والأدوات — الرسايل بتتحفظ في الريبو</span></div>
+  <div class="sechead"><h2>غرفة الشات</h2><span class="note">أحمد + Instinct + كل الوكلاء والأدوات — غرفة واحدة حقيقية</span></div>
   <div class="roombox">
     <div class="roomhead"><h2>💬 كل الكلام في مكان واحد</h2><span class="live" id="roomstatus">بيحمّل…</span></div>
     <div id="chat"><div class="empty">لسه مفيش رسايل.</div></div>
@@ -144,7 +144,7 @@
       <textarea id="msgbox" placeholder="اكتب رسالتك…"></textarea>
       <button id="sendbtn">ابعت</button>
     </div>
-    <div class="hint" id="roomhint">الكتابة بتروح لـIssue مخصص في الريبو، وبتظهر هنا في ثواني. الوكلاء بيكتبوا فيه بالـAPI.</div>
+    <div class="hint" id="roomhint">الغرفة حقيقية: الرسايل بتتخزن وبتوصل لكل الوكلاء. أي وكيل أو تطبيق يكتب على <code dir="ltr">ahmad-chat.madnessgate44.workers.dev/messages</code> بالـAPI.</div>
   </div>
 </section>
 
@@ -617,18 +617,20 @@ function renderFeed(feed){
 }
 
 /* ---------- room ---------- */
+const ROOM_API = "https://ahmad-chat.madnessgate44.workers.dev";
 const ROOM_ISSUE = 1;
+const ROOM_NAME = "أحمد";
 
 function renderRoom(list){
   const box = document.getElementById("chat");
   if(!list.length){ box.innerHTML = '<div class="empty">لسه مفيش رسايل في الغرفة.</div>'; return; }
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = list.map(c=>{
-    const mine = (c.user && c.user.login === "madnessgate44-debug");
+    const who = c.from || "?";
+    const mine = (who === ROOM_NAME || who === "madnessgate44-debug" || who === "ahmad ashraf");
     return '<div class="msg'+(mine?" me":"")+'">'
-      + (c.user && c.user.avatar_url ? '<img src="'+c.user.avatar_url+'" alt="" loading="lazy">' : '')
-      + '<div class="bubble"><div class="who"><b dir="auto">'+esc((c.user&&c.user.login)||"?")+'</b><span class="t">'+fmt(c.created_at)+'</span></div>'
-      + '<div class="txt" dir="auto">'+esc(c.body||"")+'</div></div></div>';
+      + '<div class="bubble"><div class="who"><b dir="auto">'+esc(who)+'</b><span class="t">'+fmt(new Date(c.ts).toISOString())+'</span></div>'
+      + '<div class="txt" dir="auto">'+esc(c.text||"")+'</div></div></div>';
   }).join("");
   if(nearBottom) box.scrollTop = box.scrollHeight;
 }
@@ -650,10 +652,12 @@ async function ghAll(path){
 
 async function loadRoom(){
   try{
-    const list = await ghAll("/issues/"+ROOM_ISSUE+"/comments");
-    list.sort((a,b)=> (a.created_at||"").localeCompare(b.created_at||""));
+    const r = await fetch(ROOM_API + "/messages", {cache:"no-store"});
+    if(!r.ok) throw r.status;
+    const data = await r.json();
+    const list = data.messages || [];
     renderRoom(list);
-    document.getElementById("roomstatus").textContent = list.length ? ("آخر رسالة " + fmt(list[list.length-1].created_at)) : "مفيش رسايل";
+    document.getElementById("roomstatus").textContent = list.length ? ("آخر رسالة " + fmt(new Date(list[list.length-1].ts).toISOString())) : "مفيش رسايل";
   }catch(e){
     document.getElementById("roomstatus").textContent = "الغرفة مش متاحة دلوقتي";
   }
@@ -679,17 +683,28 @@ async function loadIssues(){
 
 function refreshAll(){ loadRoom(); loadIssues(); }
 
-function sendMsg(){
-  const t = document.getElementById("msgbox").value.trim();
+async function sendMsg(){
+  const box = document.getElementById("msgbox");
+  const t = box.value.trim();
   if(!t) return;
-  const url = "https://github.com/"+REPO+"/issues/"+ROOM_ISSUE;
-  const go = ()=>{ window.open(url, "_blank", "noopener"); };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(()=>{
-      document.getElementById("roomhint").textContent = "النص اتنسخ — الصقه في التعليق اللي فتح دلوقتي واضغط Comment.";
-      go();
-    }).catch(go);
-  } else go();
+  const btn = document.getElementById("sendbtn");
+  const hint = document.getElementById("roomhint");
+  btn.disabled = true;
+  hint.textContent = "بيتبعت…";
+  try{
+    const r = await fetch(ROOM_API + "/messages", {
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body: JSON.stringify({from: ROOM_NAME, role:"owner", text: t})
+    });
+    if(!r.ok) throw r.status;
+    box.value = "";
+    await loadRoom();
+    hint.textContent = "اتبعتت — ظاهرة هنا وفوق عند كل الوكلاء اللي متوصلين بالغرفة.";
+  }catch(e){
+    hint.textContent = "مش عارف أبعت دلوقتي (" + e + ") — جرّب تاني.";
+  }
+  btn.disabled = false;
 }
 
 function newest(issues){
@@ -703,6 +718,7 @@ setUpdated(BUILT);
 document.getElementById("sendbtn").addEventListener("click", sendMsg);
 refreshAll();
 setInterval(refreshAll, 60000);
+setInterval(loadRoom, 5000);
 </script>
 </body>
 </html>
