@@ -150,8 +150,7 @@ const STATUS = {
   paused:  {ar:"متوقف",   cls:"b-paused"},
   waiting: {ar:"مستني",   cls:"b-waiting"},
   blocked: {ar:"مقفول",   cls:"b-blocked"},
-  rule:    {ar:"قاعدة",   cls:"b-rule"},
-  notdone: {ar:"ماتعملش", cls:"b-blocked"}
+  rule:    {ar:"قاعدة",   cls:"b-rule"}
 };
 
 const DATA = [
@@ -318,7 +317,7 @@ const LOG = [
   ask:"عايز كوديكس خاص بيا أوصله من ChatGPT",
   out:"MCP على Cloudflare Workers + PR #144",
   ev:"أول مهمة كود عدّت من ChatGPT 44 لـBlind Sniper (30 نوفمبر)"},
- {n:7, date:"29 نوفمبر", owner:"Instinct", st:"notdone",
+ {n:7, date:"29 نوفمبر", owner:"Instinct", st:"blocked",
   ask:"اعمل خطة إنقاذ لتصميم نور",
   out:"PR #215 (ألوان) وPR #216 (شكل التطبيق)",
   ev:"#216 اترفض من أحمد على طول — الحالة: ماتعملش بالشكل ده"},
@@ -379,7 +378,7 @@ const LOG = [
 function renderLog(){
   const counts = {};
   LOG.forEach(r=>{ counts[r.st] = (counts[r.st]||0)+1; });
-  const order = ["done","partial","notdone","paused","waiting"];
+  const order = ["done","partial","blocked","paused","waiting"];
   const counters = order.filter(k=>counts[k]).map(k=>
     '<span class="counter"><b>'+counts[k]+'</b>'+STATUS[k].ar+'</span>').join("");
   const rows = LOG.slice().sort((a,b)=>b.n-a.n).map(r=>{
@@ -429,48 +428,89 @@ function setUpdated(iso){
   $("#updated").textContent = "آخر تحديث: " + fmt(iso);
 }
 
+function normStatus(s){
+  if(!s) return null;
+  s = String(s).trim().toLowerCase();
+  if(s === "notdone" || s === "not-done" || s === "failed") return "blocked";
+  return STATUS[s] ? s : null;
+}
+
+function fieldOf(lines, key){
+  const i = lines.findIndex(l=> new RegExp("^"+key+":\\s*","i").test(l));
+  if(i < 0) return null;
+  const v = lines[i].replace(new RegExp("^"+key+":\\s*","i"), "").trim();
+  lines.splice(i,1);
+  return v;
+}
+
 function applyIssues(issues){
   const feed = [];
   issues.forEach(iss=>{
     if(iss.number === ROOM_ISSUE) return;
+    const raw = (iss.body||"").trim();
+    const lines = raw ? raw.split("\n") : [];
+
+    /* request log rows: [log] R7 */
     const lm = /^\[log\]\s*R(\d+)$/i.exec((iss.title||"").trim());
     if(lm){
-      const row = LOG.find(x=>x.n === Number(lm[1]));
+      const n = Number(lm[1]);
+      const st = normStatus(fieldOf(lines, "status"));
+      const ask = fieldOf(lines, "ask");
+      const date = fieldOf(lines, "date");
+      const owner = fieldOf(lines, "owner");
+      const out = fieldOf(lines, "output");
+      const ev = lines.join("\n").trim();
+      let row = LOG.find(x=>x.n === n);
+      if(!row && (ask || ev)){
+        row = {n:n, date:date||"—", owner:owner||"—", ask:ask||"(بدون نص)", out:out||"—", ev:ev||"—", st:"active"};
+        LOG.push(row);
+      }
       if(row){
-        const bl = (iss.body||"").trim().split("\n");
-        let st = null;
-        if(/^status:\s*/i.test(bl[0]||"")){ st = bl.shift().replace(/^status:\s*/i,"").trim(); }
-        if(st && STATUS[st]) row.st = st;
-        const rest = bl.join("\n").trim();
-        if(rest) row.ev = rest;
+        if(st) row.st = st;
+        if(ask) row.ask = ask;
+        if(date) row.date = date;
+        if(owner) row.owner = owner;
+        if(out) row.out = out;
+        if(ev) row.ev = ev;
+        row.updated = iss.updated_at;
       }
       return;
     }
-    const m = /^\[([a-z-]+)\]\s*(.+)$/.exec(iss.title||"");
-    const bodyRaw = (iss.body||"").trim();
-    const lines = bodyRaw.split("\n");
-    let status = null;
-    if(/^status:\s*/i.test(lines[0]||"")){ status = lines.shift().replace(/^status:\s*/i,"").trim(); }
+
+    /* cards: [section] title, optional "id: <cardId>" and "section: <key>" lines */
+    const m = /^\[([a-z-]+)\]\s*(.+)$/.exec((iss.title||"").trim());
+    const status = normStatus(fieldOf(lines, "status"));
+    const cardId = fieldOf(lines, "id");
+    const sectionKey = fieldOf(lines, "section") || (m ? m[1] : null);
+    const title = fieldOf(lines, "title") || (m ? m[2].trim() : (iss.title||"").trim());
     const text = lines.join("\n").trim();
 
-    let matched = null, targetSec = null;
-    if(m){
-      targetSec = DATA.find(s=>s.key===m[1]);
-      if(targetSec) matched = targetSec.items.find(it=>it.t.trim()===m[2].trim());
+    let targetSec = sectionKey ? DATA.find(s=>s.key===sectionKey) : null;
+    let matched = null;
+    if(cardId){
+      DATA.forEach(sec=>{
+        const hit = sec.items.find(it=>it.id === cardId);
+        if(hit){ matched = hit; targetSec = sec; }
+      });
     }
     if(!matched && targetSec){
-      matched = {id:"issue-"+iss.number, t:m[2], s:(status&&STATUS[status]?status:"active"), b:text, live:true, updated:iss.updated_at};
+      matched = targetSec.items.find(it=> it.t.trim() === title);
+    }
+    if(!matched && targetSec){
+      matched = {id:"issue-"+iss.number, t:title, s:(status||"active"), b:text, live:true, updated:iss.updated_at};
       targetSec.items.push(matched);
     }
     if(matched){
-      if(status && STATUS[status]) matched.s = status;
+      if(status) matched.s = status;
       if(text){ delete matched.list; matched.b = text; }
+      if(title && !cardId) matched.t = title;
       matched.live = true;
       matched.updated = iss.updated_at;
     } else {
       feed.push({title:iss.title||"(بدون عنوان)", body:text, state:iss.state, at:iss.updated_at});
     }
   });
+  feed.sort((a,b)=> (b.at||"").localeCompare(a.at||""));
   return feed;
 }
 
@@ -503,15 +543,46 @@ function renderRoom(list){
   if(nearBottom) box.scrollTop = box.scrollHeight;
 }
 
-function loadRoom(){
-  fetch("https://api.github.com/repos/"+REPO+"/issues/"+ROOM_ISSUE+"/comments?per_page=100", {headers:{"Accept":"application/vnd.github+json"}})
-    .then(r=> r.ok ? r.json() : Promise.reject(r.status))
-    .then(list=>{
-      renderRoom(list);
-      document.getElementById("roomstatus").textContent = list.length ? ("آخر رسالة " + fmt(list[list.length-1].created_at)) : "مفيش رسايل";
-    })
-    .catch(()=>{ document.getElementById("roomstatus").textContent = "الغرفة مش متاحة دلوقتي"; });
+async function ghAll(path){
+  const out = [];
+  for(let page=1; page<=10; page++){
+    const sep = path.indexOf("?") >= 0 ? "&" : "?";
+    const r = await fetch("https://api.github.com/repos/"+REPO+path+sep+"per_page=100&page="+page,
+      {headers:{"Accept":"application/vnd.github+json"}});
+    if(!r.ok) throw r.status;
+    const arr = await r.json();
+    if(!Array.isArray(arr)) break;
+    out.push.apply(out, arr);
+    if(arr.length < 100) break;
+  }
+  return out;
 }
+
+async function loadRoom(){
+  try{
+    const list = await ghAll("/issues/"+ROOM_ISSUE+"/comments");
+    list.sort((a,b)=> (a.created_at||"").localeCompare(b.created_at||""));
+    renderRoom(list);
+    document.getElementById("roomstatus").textContent = list.length ? ("آخر رسالة " + fmt(list[list.length-1].created_at)) : "مفيش رسايل";
+  }catch(e){
+    document.getElementById("roomstatus").textContent = "الغرفة مش متاحة دلوقتي";
+  }
+}
+
+async function loadIssues(){
+  try{
+    const issues = await ghAll("/issues?state=all&sort=updated&direction=desc");
+    const feed = applyIssues(issues);
+    render();
+    renderFeed(feed);
+    setUpdated(newest(issues));
+    document.getElementById("livepill").textContent = "تحديث حي — " + issues.length + " عنصر";
+  }catch(e){
+    document.getElementById("livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
+  }
+}
+
+function refreshAll(){ loadRoom(); loadIssues(); }
 
 function sendMsg(){
   const t = document.getElementById("msgbox").value.trim();
@@ -535,21 +606,8 @@ function newest(issues){
 render();
 setUpdated(BUILT);
 document.getElementById("sendbtn").addEventListener("click", sendMsg);
-loadRoom();
-setInterval(loadRoom, 60000);
-
-fetch("https://api.github.com/repos/"+REPO+"/issues?state=all&per_page=100&sort=updated&direction=desc", {headers:{"Accept":"application/vnd.github+json"}})
-  .then(r=> r.ok ? r.json() : Promise.reject(r.status))
-  .then(issues=>{
-    const feed = applyIssues(issues);
-    render();
-    renderFeed(feed);
-    setUpdated(newest(issues));
-    $("#livepill").textContent = "تحديث حي — " + issues.length + " عنصر";
-  })
-  .catch(()=>{
-    $("#livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
-  });
+refreshAll();
+setInterval(refreshAll, 60000);
 </script>
 </body>
 </html>
