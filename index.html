@@ -315,10 +315,14 @@ function applyIssues(issues){
     if(/^status:\s*/i.test(lines[0]||"")){ status = lines.shift().replace(/^status:\s*/i,"").trim(); }
     const text = lines.join("\n").trim();
 
-    let matched = null;
+    let matched = null, targetSec = null;
     if(m){
-      const sec = DATA.find(s=>s.key===m[1]);
-      if(sec) matched = sec.items.find(it=>it.t.trim()===m[2].trim());
+      targetSec = DATA.find(s=>s.key===m[1]);
+      if(targetSec) matched = targetSec.items.find(it=>it.t.trim()===m[2].trim());
+    }
+    if(!matched && targetSec){
+      matched = {id:"issue-"+iss.number, t:m[2], s:(status&&STATUS[status]?status:"active"), b:text, live:true, updated:iss.updated_at};
+      targetSec.items.push(matched);
     }
     if(matched){
       if(status && STATUS[status]) matched.s = status;
