@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة أحمد — كل حاجة وحالتها</title>
+<meta name="theme-color" content="#0b1020">
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#121a33; --card:#151e38; --card2:#1a2442;
+    --line:#26324f; --txt:#eef2ff; --dim:#9fb0d0; --dim2:#7c8cb0;
+    --done:#34d399; --active:#60a5fa; --partial:#fbbf24; --paused:#94a3b8;
+    --waiting:#c084fc; --blocked:#f87171; --rule:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1b2a55 0%, transparent 60%),
+               radial-gradient(900px 500px at -10% 10%, #16233f 0%, transparent 55%),
+               var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    line-height:1.75; -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+  }
+  a{color:#93c5fd;text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:26px 18px 14px;max-width:1080px;margin:0 auto}
+  h1{font-size:clamp(24px,6vw,34px);margin:0 0 6px;letter-spacing:-.3px}
+  .sub{margin:0;color:var(--dim);font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-size:13px;color:var(--dim2)}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:inline-flex;gap:7px;align-items:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--done);box-shadow:0 0 10px var(--done)}
+  nav{position:sticky;top:0;z-index:9;background:rgba(11,16,32,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .navin{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .navin::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;font-size:13.5px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+  .chip:hover{color:var(--txt);text-decoration:none;border-color:#3b4a70}
+  main{max-width:1080px;margin:0 auto;padding:8px 14px 0}
+  section{margin-top:26px;scroll-margin-top:70px}
+  .sechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sechead h2{font-size:20px;margin:0}
+  .sechead .note{font-size:13px;color:var(--dim2)}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px 15px;position:relative}
+  .card.updated{border-color:#3f5b8f;box-shadow:0 0 0 1px #2b4370 inset}
+  .card .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .card h3{font-size:15.5px;margin:0;font-weight:650;line-height:1.5}
+  .badge{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .b-done{color:var(--done);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+  .b-active{color:var(--active);background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.35)}
+  .b-partial{color:var(--partial);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35)}
+  .b-paused{color:var(--paused);background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.35)}
+  .b-waiting{color:var(--waiting);background:rgba(192,132,252,.12);border-color:rgba(192,132,252,.35)}
+  .b-blocked{color:var(--blocked);background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35)}
+  .b-rule{color:var(--rule);background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.35)}
+  .card p{margin:8px 0 0;font-size:14px;color:#cfdaf2}
+  .card ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:#cfdaf2}
+  .card li{margin:3px 0}
+  .card .src{margin-top:10px;font-size:12.5px;color:var(--dim2)}
+  .card .stamp{position:absolute;top:14px;left:14px;font-size:11px;color:var(--dim2)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .legend span{font-size:11.5px;padding:2px 9px;border-radius:999px}
+  #feed .card{background:linear-gradient(180deg,#182444,#141d36)}
+  .empty{color:var(--dim2);font-size:13.5px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px}
+  footer{max-width:1080px;margin:34px auto 0;padding:0 14px;color:var(--dim2);font-size:12.5px}
+  footer code{background:#0e1730;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:#bfd0ee;direction:ltr;display:inline-block}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:26px 0 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>لوحة أحمد</h1>
+  <p class="sub">كل مشروع، وكل اتفاق، وحالته الحقيقية — مش اللي المفروض تكون.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span><span id="updated">آخر تحديث: …</span></span>
+    <a class="pill" id="repolink" href="https://github.com/madnessgate44-debug/ahmad-dashboard">الريبو على GitHub</a>
+    <span class="pill" id="livepill">تحديث حي من الريبو</span>
+  </div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<nav><div class="navin" id="nav"></div></nav>
+
+<main id="app"></main>
+
+<section id="feedwrap" hidden>
+  <div class="sechead"><h2>تحديثات حية</h2><span class="note">أي Issue جديد في الريبو بيظهر هنا في نفس اللحظة</span></div>
+  <div class="grid" id="feed"></div>
+</section>
+
+<div class="divider"></div>
+<footer>
+  <p><strong>إزاي الصفحة بتتحدث:</strong> الكروت دي محفوظة جوه الصفحة نفسها. أي حد عنده صلاحية على الريبو يضيف Issue عنوانه <code>[القسم] اسم الكارت</code> وجسمه أول سطر <code>status: done</code> وبعده النص الجديد — الصفحة بتحل الكارت ده في نفس اللحظة من غير أي نشر جديد. الـIssue اللي مش مطابق لكارت بيظهر في «تحديثات حية».</p>
+  <p>الأقسام: <code>noor</code> · <code>blind-sniper</code> · <code>money</code> · <code>accounts</code> · <code>agreements</code> · <code>tasks</code> — الحالات: <code>done</code> · <code>active</code> · <code>partial</code> · <code>paused</code> · <code>waiting</code> · <code>blocked</code> · <code>rule</code></p>
+</footer>
+
+<script>
+const REPO = "madnessgate44-debug/ahmad-dashboard";
+const BUILT = "2026-12-03T05:40:00Z";
+
+const STATUS = {
+  done:    {ar:"منتهي",   cls:"b-done"},
+  active:  {ar:"شغال",    cls:"b-active"},
+  partial: {ar:"نصه",     cls:"b-partial"},
+  paused:  {ar:"متوقف",   cls:"b-paused"},
+  waiting: {ar:"مستني",   cls:"b-waiting"},
+  blocked: {ar:"مقفول",   cls:"b-blocked"},
+  rule:    {ar:"قاعدة",   cls:"b-rule"}
+};
+
+const DATA = [
+  {key:"noor", title:"مس نور", note:"Mademoiselle Noor — ريبو Amina", items:[
+    {id:"noor-live", t:"النسخة اللي بتفتح دلوقتي", s:"partial",
+     b:"الرابط الحي هو النسخة القديمة: amina-nine-sepia.vercel.app. مفيش نسخة منشورة من الريديزاين لحد دلوقتي.",
+     src:'<a href="https://amina-nine-sepia.vercel.app" target="_blank" rel="noopener">amina-nine-sepia.vercel.app</a> · <a href="https://github.com/madnessgate44-debug/Amina" target="_blank" rel="noopener">ريبو Amina</a>'},
+    {id:"noor-redesign", t:"الريديزاين", s:"blocked",
+     b:"المطلوب: أي صفحة كتاب يلمسها الطفل تتحول لريل متحرك متفاعل. PR #216 اترفض على طول. Figma فيه مسودة storyboard ستاتيك. معمل درس محلي شغال (صح/غلط، وشوش متغيرة، صوت فرنساوي) بس مش منشور.",
+     src:'<a href="https://github.com/madnessgate44-debug/Amina/pull/216" target="_blank" rel="noopener">PR #216</a>'},
+    {id:"noor-blocker", t:"العقبة اللي واقفة", s:"waiting",
+     b:"النشر على GitHub محتاج توكن خاص بريبو Amina (Contents read/write، 7 أيام). اتطلب 29 و30 نوفمبر ولسه مستني رد أحمد."},
+    {id:"noor-curriculum", t:"منهج الترم التاني", s:"blocked",
+     b:"فرنساوي 1 و2 وخط عربي ناقصين لأن كتب المصدر مش متاحة."}
+  ]},
+
+  {key:"blind-sniper", title:"Blind Sniper", note:"الكوديكس الخاص بأحمد — ريبو Blind-sniper-", items:[
+    {id:"bs-state", t:"الحالة", s:"paused",
+     b:"موقوف بقرار أحمد من 1 ديسمبر 7:56 ص: «فكك من بلايند سنايبر دلوقتي». السبب: تكملة الفجوات كانت بتكلف أكتر من اللي بتوصله، والتركيز اتحول لتشغيل كل الأدوات المجانية.",
+     src:'<a href="https://github.com/madnessgate44-debug/Blind-sniper-" target="_blank" rel="noopener">ريبو Blind-sniper-</a>'},
+    {id:"bs-last", t:"آخر إنجاز مثبت", s:"done",
+     b:"30 نوفمبر 6:33 م: مهمة من ChatGPT 44 عدّلت ملفين، 538 تست عدّوا في 6 دقايق، PR #144 اتعمل درافت، والنتيجة رجعت للشات. M2–M5 مدموجين، وPR #151 (تستات على كل PR) مستني مراجعة Claude.",
+     src:'<a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/144" target="_blank" rel="noopener">PR #144</a> · <a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/151" target="_blank" rel="noopener">PR #151</a>'},
+    {id:"bs-gaps", t:"اللي لسه ناقص", s:"partial",
+     b:"النظامين لسه منفصلين (Worker MCP + Python runtime). مفيش جلسة تفاعلية زي Claude Code. مفيش موديل قوي مجاني. الموافقات التلقائية لسه على الورق (PR #145 مش مدموج)."}
+  ]},
+
+  {key:"money", title:"الفلوس والشغل", note:"كل مسار دخل وحالته", items:[
+    {id:"money-outlier", t:"Outlier", s:"waiting",
+     b:"الحساب موجود وشغال على madnessgate40. الدفع فيه طريقتين بس: Airtm أو PayPal — مفيش كارت خالص. الموقع نفسه بيقول «Payment setup is required to continue tasking». واقفين عند ربط Airtm + كود SMS على رقم أحمد."},
+    {id:"money-airtm", t:"Airtm", s:"active",
+     b:"أحمد معندوش حساب Airtm. المطلوب: إنشاء حساب بجيميل madnessgate40 ورقمه، من غير كارت، وبعدين ربطه بـOutlier. لو طلب تحقق ببطاقة أو سيلفي، الشغل يتوقف ويتقاله بالظبط إيه المطلوب منه."},
+    {id:"money-upwork", t:"Upwork", s:"blocked",
+     b:"تسجيل الدخول بجوجل واقف عند تأكيد رقم الموبايل."},
+    {id:"money-muse", t:"Muse — مليار توكن", s:"done",
+     b:"كود 9CS3AC اتحل 3 ديسمبر 7:22 ص. الرصيد: مليار توكن إضافي، مش بينتهي، فوق الحد الأسبوعي. كود الدعوة بتاعه بقى P4U5GC — أي حد جديد يدخله في أول 48 ساعة، الاتنين ياخدوا مليار."},
+    {id:"money-leads", t:"بدائل الدخل", s:"partial",
+     b:"اللي اتقفل: Upwork (تأكيد موبايل)، وظايف قديمة أو موكلين مش متحققين (مرفوضة). اللي لسه مفتوح: شغل تدريب عربي مصري، وترجمة على خمسات ومستقل."},
+    {id:"money-rule", t:"قاعدة الفلوس", s:"rule",
+     b:"صفر فلوس: مفيش اشتراك مدفوع ومفيش أي حاجة محتاجة كارت. أي حل جديد لازم يكون مجاني بالكامل."}
+  ]},
+
+  {key:"accounts", title:"حسابات وأدوات", note:"اللي شغال واللي واقف", items:[
+    {id:"acc-github", t:"GitHub — madnessgate44-debug", s:"done",
+     b:"متصل، ودخول المتصفح شغال. 25 ريبو. إنشاء PR من الـActions مفتوح في كل الريبوز.",
+     src:'<a href="https://github.com/madnessgate44-debug" target="_blank" rel="noopener">github.com/madnessgate44-debug</a>'},
+    {id:"acc-google", t:"Google", s:"done",
+     b:"madnessgate44 (الرئيسي) و madnessgate40 (التاني) — الاتنين شغالين من المتصفح."},
+    {id:"acc-chatgpt", t:"ChatGPT", s:"partial",
+     b:"44 مخصص لـBlind Sniper وتطبيقات نور الإبداعية، و40 هو حساب أحمد اليومي. الاتنين خطة مجانية."},
+    {id:"acc-claude", t:"Claude", s:"partial",
+     b:"Claude 44 مجاني وشغال، والسلوت الوحيد للكونيكتور فيه Blind Sniper MCP. Claude 40 واقف عند تحقق Anthropic."},
+    {id:"acc-gemini", t:"Gemini", s:"partial",
+     b:"مفتاحين API مجانيين (واحد احتياطي للتاني) + الويب. الكوتة المجانية بتخلص بسرعة وبتوقف الشغل."},
+    {id:"acc-openhands", t:"OpenHands", s:"done",
+     b:"مسجل الدخول من GitHub، وبيشتغل تذكرة ورا تذكرة."},
+    {id:"acc-codex", t:"Codex", s:"partial",
+     b:"مستضاف على Google Cloud Shell. بينام لما الجلسة تقفل، ومفيش استضافة مجانية دايمة لحد دلوقتي."},
+    {id:"acc-hosting", t:"Vercel وCloudflare", s:"done",
+     b:"Vercel للنشر. Cloudflare Workers Free (100 ألف طلب/يوم، 10 مللي ثانية CPU) للـMCP."},
+    {id:"acc-other", t:"Notion وObsidian وMuse وDeepSeek", s:"partial",
+     b:"Notion متصل. Obsidian حساب جديد. Muse شغال بالمليار توكن. DeepSeek الحساب موجود بس الرصيد صفر والـAPI مدفوع."}
+  ]},
+
+  {key:"agreements", title:"الاتفاقات وحالتها", note:"اللي اتقال واتقرر — وساري ولا لأ", items:[
+    {id:"ag-authority", t:"صلاحيات كاملة", s:"active",
+     b:"أحمد (24 نوفمبر): «عندك صلاحيات كاملة تعمل وتبني وتنشر» — من غير موافقة على أي حاجة. سارية."},
+    {id:"ag-nocodes", t:"مفيش أكواد من أحمد", s:"active",
+     b:"مفيش أكواد 6 أرقام ولا تطبيقات أوثنتيكيتور. الموافقة بتيجي من تطبيق GitHub على موبايله."},
+    {id:"ag-nomoney", t:"صفر فلوس", s:"active",
+     b:"مفيش اشتراكات مدفوعة ومفيش كارت. أي مسار جديد لازم يكون مجاني."},
+    {id:"ag-pause-bs", t:"Blind Sniper موقوف", s:"active",
+     b:"من 1 ديسمبر، لحد ما أحمد يرجع الأولوية ليه."},
+    {id:"ag-free24", t:"كل الأدوات المجانية تشتغل 24 ساعة", s:"active",
+     b:"6 حسابات (2 Claude، 2 Gemini، 2 ChatGPT) + Instinct + OpenHands، مدير يوزع الشغل ومراجع لكل تذكرة، وأي كوتة تخلص بديلها جاهز."},
+    {id:"ag-noemail", t:"غرف شات بدل الإيميل", s:"active",
+     b:"أحمد عايز التواصل مع الوكلاء في Discord وجروبات، مش إيميل. طلب CairoCHI اتشطب."},
+    {id:"ag-images", t:"أي صورة معاها لينك", s:"active",
+     b:"لما تتبعت صورة، لازم معاها لينك يفتحه بنفسه من موبايله."},
+    {id:"ag-longform", t:"المادة الطويلة PDF أو HTML", s:"active",
+     b:"المحادثات والخطط الطويلة تتسلم PDF أو صفحة HTML يقراها براحته، مش رسايل متقطعة."},
+    {id:"ag-realjobs", t:"شغل حقيقي بس", s:"active",
+     b:"وظايف من آخر 3 أيام، موكلين متحققين، والبوست لسه مفتوح. مفيش موكلين مش متحققين ولا بوستات قديمة."},
+    {id:"ag-export", t:"تصدير المحادثة والريبورت", s:"partial",
+     b:"2,878 رسالة (23 نوفمبر → 3 ديسمبر) اتحطوا في 19 كومنت على PR #206. الخطوة اللي بعدها: Claude يقراها ويطلع ريبورت بكل طلب وحالته.",
+     src:'<a href="https://github.com/madnessgate44-debug/Amina/pull/206" target="_blank" rel="noopener">PR #206</a>'}
+  ]},
+
+  {key:"tasks", title:"المهام المفتوحة", note:"من قائمة المهام الحقيقية", items:[
+    {id:"tasks-open", t:"مفتوح دلوقتي (25 مهمة)", s:"active", list:[
+      "مس نور: خطة التطبيق المتفق عليها (متوقفة على توكن Amina)",
+      "مس نور: منهج الترم التاني + خط أنابيب الكتاب → أنيميشن",
+      "مس نور: مراجع رسم شخصية نور للتسليم",
+      "مس نور: Gemini ينفذ واجهة وتجربة Amina من ملفات الـMD",
+      "تطبيقات قابلة للبيع (5 تطبيقات + Drift)",
+      "Drift: تطبيق الضوضاء البيضاء جاهز للبيع",
+      "Blind Sniper: كونيكتورات مستقلة وصلاحيات وكلاء",
+      "Blind Sniper: بيت دائم لـCodex وإعداد شركة السوفتوير",
+      "Blind Sniper: تحكم من ChatGPT وClaude",
+      "أدوات: إصلاح وتشغيل Forge وWatcher وBlind Sniper",
+      "أدوات: خطة تشغيل 24 ساعة لكل الحسابات المجانية",
+      "أدوات: جرد كامل لكل اتفاق وحالته الحقيقية",
+      "فلوس: مسار دخل صفر مقدم لتمويل المشاريع",
+      "فلوس: وظايف Outlier وUpwork لأحمد",
+      "فلوس: حسابات Airtm/Outlier (شغال دلوقتي)",
+      "معرفة: العقل التاني (GitHub خاص) لشغل Gemini",
+      "معرفة: Obsidian جاهز لأحمد",
+      "مراجعة: Claude يطلع ريبورت كامل عن المحادثة",
+      "لوحة الطلبات كل 3 ساعات + الموقع ده",
+      "أغنية: بناء أغنية على فوكال وجيتار أحمد",
+      "أغنية: نصائح لأحمد لكارم عن مهرجان حزين",
+      "تطبيق تحكم في الموبايل بمسار مجاني",
+      "Smart Farm: فحصه في Google AI Studio",
+      "شغل: ناس تساعد نور مجانًا",
+      "شغل: منصة Muse والتوكنز (خلص)"
+    ]}
+  ]}
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function bodyHTML(item){
+  if(item.list) return "<ul>" + item.list.map(x=>"<li dir=\"auto\">"+esc(x)+"</li>").join("") + "</ul>";
+  const parts = (item.b||"").split("\n").filter(Boolean);
+  let out = "", buf = [];
+  const flush = () => { if(buf.length){ out += "<ul>" + buf.map(x=>"<li>"+esc(x)+"</li>").join("") + "</ul>"; buf=[]; } };
+  parts.forEach(line=>{
+    if(line.startsWith("- ")) buf.push(line.slice(2));
+    else { flush(); out += "<p>"+esc(line)+"</p>"; }
+  });
+  flush();
+  return out;
+}
+
+function render(){
+  const nav = $("#nav");
+  nav.innerHTML = DATA.map(s=>'<a class="chip" href="#'+s.key+'">'+esc(s.title)+'</a>').join("")
+                + '<a class="chip" href="#feedwrap">تحديثات حية</a>';
+  $("#legend").innerHTML = Object.keys(STATUS).map(k=>'<span class="badge '+STATUS[k].cls+'">'+STATUS[k].ar+'</span>').join("");
+
+  $("#app").innerHTML = DATA.map(sec=>{
+    const cards = sec.items.map(it=>{
+      const st = STATUS[it.s] || STATUS.active;
+      return '<article class="card'+(it.live?" updated":"")+'" id="'+it.id+'">'
+        + '<div class="top"><h3>'+esc(it.t)+'</h3><span class="badge '+st.cls+'">'+st.ar+'</span></div>'
+        + bodyHTML(it)
+        + (it.src?'<div class="src">'+it.src+'</div>':'')
+        + (it.live && it.updated ? '<div class="stamp">'+fmt(it.updated)+'</div>' : '')
+        + '</article>';
+    }).join("");
+    return '<section id="'+sec.key+'"><div class="sechead"><h2>'+esc(sec.title)+'</h2><span class="note">'+esc(sec.note||"")+'</span></div><div class="grid">'+cards+'</div></section>';
+  }).join("");
+}
+
+function fmt(iso){
+  try{
+    return new Date(iso).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  }catch(e){ return iso; }
+}
+
+function setUpdated(iso){
+  $("#updated").textContent = "آخر تحديث: " + fmt(iso);
+}
+
+function applyIssues(issues){
+  const feed = [];
+  issues.forEach(iss=>{
+    const m = /^\[([a-z-]+)\]\s*(.+)$/.exec(iss.title||"");
+    const bodyRaw = (iss.body||"").trim();
+    const lines = bodyRaw.split("\n");
+    let status = null;
+    if(/^status:\s*/i.test(lines[0]||"")){ status = lines.shift().replace(/^status:\s*/i,"").trim(); }
+    const text = lines.join("\n").trim();
+
+    let matched = null;
+    if(m){
+      const sec = DATA.find(s=>s.key===m[1]);
+      if(sec) matched = sec.items.find(it=>it.t.trim()===m[2].trim());
+    }
+    if(matched){
+      if(status && STATUS[status]) matched.s = status;
+      if(text){ delete matched.list; matched.b = text; }
+      matched.live = true;
+      matched.updated = iss.updated_at;
+    } else {
+      feed.push({title:iss.title||"(بدون عنوان)", body:text, state:iss.state, at:iss.updated_at});
+    }
+  });
+  return feed;
+}
+
+function renderFeed(feed){
+  if(!feed.length){ $("#feedwrap").hidden = true; return; }
+  $("#feedwrap").hidden = false;
+  $("#feed").innerHTML = feed.map(f=>{
+    const st = f.state === "closed" ? STATUS.done : STATUS.active;
+    return '<article class="card"><div class="top"><h3 dir="auto">'+esc(f.title)+'</h3>'
+      + '<span class="badge '+st.cls+'">'+(f.state==="closed"?"تم":"جديد")+'</span></div>'
+      + (f.body?'<p dir="auto">'+esc(f.body).replace(/\n/g,"<br>")+'</p>':'')
+      + '<div class="src">'+fmt(f.at)+'</div></article>';
+  }).join("");
+}
+
+function newest(issues){
+  let max = BUILT;
+  issues.forEach(i=>{ if(i.updated_at && i.updated_at > max) max = i.updated_at; });
+  return max;
+}
+
+render();
+setUpdated(BUILT);
+
+fetch("https://api.github.com/repos/"+REPO+"/issues?state=all&per_page=100&sort=updated&direction=desc", {headers:{"Accept":"application/vnd.github+json"}})
+  .then(r=> r.ok ? r.json() : Promise.reject(r.status))
+  .then(issues=>{
+    const feed = applyIssues(issues);
+    render();
+    renderFeed(feed);
+    setUpdated(newest(issues));
+    $("#livepill").textContent = "تحديث حي — " + issues.length + " عنصر";
+  })
+  .catch(()=>{
+    $("#livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
+  });
+</script>
+</body>
+</html>
