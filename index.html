@@ -26,13 +26,13 @@
   a{color:#93c5fd;text-decoration:none}
   a:hover{text-decoration:underline}
   header{padding:26px 18px 14px;max-width:1080px;margin:0 auto}
-  h1{font-size:clamp(24px,6vw,34px);margin:0 0 6px;letter-spacing:-.3px}
+  h1{font-size:24px;font-size:clamp(24px,6vw,34px);margin:0 0 6px;letter-spacing:-.3px}
   .sub{margin:0;color:var(--dim);font-size:15px}
   .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-size:13px;color:var(--dim2)}
   .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:inline-flex;gap:7px;align-items:center}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--done);box-shadow:0 0 10px var(--done)}
-  nav{position:sticky;top:0;z-index:9;background:rgba(11,16,32,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .navin{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  nav{position:sticky;top:0;z-index:9;background:rgba(11,16,32,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .navin{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px}
   .navin::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap;font-size:13.5px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
   .chip:hover{color:var(--txt);text-decoration:none;border-color:#3b4a70}
@@ -163,7 +163,7 @@
 
 <script>
 const REPO = "madnessgate44-debug/ahmad-dashboard";
-const BUILT = "2026-12-03T05:34:00Z";
+const BUILT = "2026-12-03T05:34:00Z"; /* build stamp only — never shown as the data time */
 
 const STATUS = {
   done:    {ar:"منتهي",   cls:"b-done"},
@@ -492,7 +492,7 @@ function fmt(iso){
 }
 
 function setUpdated(iso){
-  $("#updated").textContent = "آخر تحديث: " + fmt(iso);
+  $("#updated").textContent = iso ? ("آخر تحديث: " + fmt(iso)) : "آخر تحديث: —";
 }
 
 function normStatus(s){
@@ -674,8 +674,7 @@ async function loadIssues(){
     const act = LIVE.filter(a=>a.st==="active").length;
     document.getElementById("summary").innerHTML =
       '<span><b>'+act+'</b> وكيل شغال دلوقتي</span>'
-      + '<span><b>'+LOG.length+'</b> طلب في السجل</span>'
-      + '<span>آخر تحديث <b>'+fmt(newest(issues))+'</b></span>';
+      + '<span><b>'+LOG.length+'</b> طلب في السجل</span>';
   }catch(e){
     document.getElementById("livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
   }
@@ -708,13 +707,13 @@ async function sendMsg(){
 }
 
 function newest(issues){
-  let max = BUILT;
-  issues.forEach(i=>{ if(i.updated_at && i.updated_at > max) max = i.updated_at; });
+  let max = null;
+  issues.forEach(i=>{ if(i.updated_at && (!max || i.updated_at > max)) max = i.updated_at; });
   return max;
 }
 
 render();
-setUpdated(BUILT);
+setUpdated(null);
 document.getElementById("sendbtn").addEventListener("click", sendMsg);
 refreshAll();
 setInterval(refreshAll, 60000);
