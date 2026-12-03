@@ -60,6 +60,9 @@
   .card li{margin:3px 0}
   .card .src{margin-top:10px;font-size:12.5px;color:var(--dim2)}
   .card .stamp{position:absolute;top:14px;left:14px;font-size:11px;color:var(--dim2)}
+  .summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px;color:#cfdaf2}
+  .summary b{color:#fff}
+  .summary span{background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.35);border-radius:999px;padding:5px 12px}
   .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .legend span{font-size:11.5px;padding:2px 9px;border-radius:999px}
   #feed .card{background:linear-gradient(180deg,#182444,#141d36)}
@@ -124,10 +127,13 @@
     <a class="pill" id="repolink" href="https://github.com/madnessgate44-debug/ahmad-dashboard">الريبو على GitHub</a>
     <span class="pill" id="livepill">تحديث حي من الريبو</span>
   </div>
+  <div class="summary" id="summary"></div>
   <div class="legend" id="legend"></div>
 </header>
 
 <nav><div class="navin" id="nav"></div></nav>
+
+<main id="app"></main>
 
 <section id="room">
   <div class="sechead"><h2>غرفة الشات</h2><span class="note">أحمد + Instinct + كل الوكلاء والأدوات — الرسايل بتتحفظ في الريبو</span></div>
@@ -142,7 +148,7 @@
   </div>
 </section>
 
-<main id="app"></main>
+
 
 <section id="feedwrap" hidden>
   <div class="sechead"><h2>تحديثات حية</h2><span class="note">أي Issue جديد في الريبو بيظهر هنا في نفس اللحظة</span></div>
@@ -661,6 +667,11 @@ async function loadIssues(){
     renderFeed(feed);
     setUpdated(newest(issues));
     document.getElementById("livepill").textContent = "تحديث حي — " + issues.length + " عنصر";
+    const act = LIVE.filter(a=>a.st==="active").length;
+    document.getElementById("summary").innerHTML =
+      '<span><b>'+act+'</b> وكيل شغال دلوقتي</span>'
+      + '<span><b>'+LOG.length+'</b> طلب في السجل</span>'
+      + '<span>آخر تحديث <b>'+fmt(newest(issues))+'</b></span>';
   }catch(e){
     document.getElementById("livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
   }
