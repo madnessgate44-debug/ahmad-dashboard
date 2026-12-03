@@ -84,6 +84,18 @@
   .compose textarea{flex:1;min-width:200px;min-height:44px;max-height:120px;resize:vertical;background:#0e1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
   .compose button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
   .hint{font-size:12px;color:var(--dim2);padding:0 15px 12px}
+  /* request log */
+  .counters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .counter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--dim);display:flex;gap:8px;align-items:center}
+  .counter b{font-size:16px;color:var(--txt)}
+  .logrow{display:flex;gap:12px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+  .lognum{flex:none;width:40px;height:40px;border-radius:12px;background:#0e1730;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#9fb0d0;direction:ltr}
+  .logbody{flex:1;min-width:0}
+  .logask{font-size:14.5px;font-weight:600;line-height:1.6}
+  .logmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--dim2)}
+  .logmeta .badge{font-size:11px}
+  .logout,.logev{margin-top:7px;font-size:13px;color:#cfdaf2;word-break:break-word}
+  .logout b,.logev b{color:var(--dim2);font-weight:600}
 </style>
 </head>
 <body>
@@ -138,7 +150,8 @@ const STATUS = {
   paused:  {ar:"متوقف",   cls:"b-paused"},
   waiting: {ar:"مستني",   cls:"b-waiting"},
   blocked: {ar:"مقفول",   cls:"b-blocked"},
-  rule:    {ar:"قاعدة",   cls:"b-rule"}
+  rule:    {ar:"قاعدة",   cls:"b-rule"},
+  notdone: {ar:"ماتعملش", cls:"b-blocked"}
 };
 
 const DATA = [
@@ -278,14 +291,121 @@ function bodyHTML(item){
   return out;
 }
 
+
+/* ---------- request log ---------- */
+const LOG = [
+ {n:1, date:"24 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"اشتغل كشركة سوفتوير كاملة على تطبيقاتي",
+  out:"5 ريبوز فيها AGENTS.md + BUILD-METHOD + تذاكر",
+  ev:"AGENTS.md موجود فعلاً في Amina وsmart-farm وADHD- (اتأكدت من الملفات نفسها)"},
+ {n:2, date:"25 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"نور أهم حاجة، والباقي في الخلفية",
+  out:"PR #215 و#216 في Amina",
+  ev:"PR #216 مرفوض، ومفيش نسخة منشورة من الريديزاين"},
+ {n:3, date:"26 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"ابنِ هوية بصرية لكل التطبيقات",
+  out:"Brand bible V0 + صفحات Penpot",
+  ev:"الملف اتسلم، لكن التطبيقات نفسها لسه من غير هوية مطبقة"},
+ {n:4, date:"26 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"خلّي Claude وChatGPT يراجعوا شغلك على GitHub",
+  out:"PR #206 لـClaude وIssue #79 لـChatGPT",
+  ev:"ChatGPT رد على Issue 79؛ رد Claude على PR 206 لسه متقطع"},
+ {n:5, date:"27 نوفمبر", owner:"Instinct", st:"done",
+  ask:"ورّي ChatGPT شغل نور وهو يكمّل",
+  out:"تسليم على PR #206 (كومنت 7216295800)",
+  ev:"التسليم موجود على الـPR"},
+ {n:6, date:"28 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"عايز كوديكس خاص بيا أوصله من ChatGPT",
+  out:"MCP على Cloudflare Workers + PR #144",
+  ev:"أول مهمة كود عدّت من ChatGPT 44 لـBlind Sniper (30 نوفمبر)"},
+ {n:7, date:"29 نوفمبر", owner:"Instinct", st:"notdone",
+  ask:"اعمل خطة إنقاذ لتصميم نور",
+  out:"PR #215 (ألوان) وPR #216 (شكل التطبيق)",
+  ev:"#216 اترفض من أحمد على طول — الحالة: ماتعملش بالشكل ده"},
+ {n:8, date:"29 نوفمبر", owner:"Instinct", st:"done",
+  ask:"صلّح README بتاع Blind Sniper (كان بيوصف نور)",
+  out:'PR #118 — <a href="https://github.com/madnessgate44-debug/Blind-sniper-" target="_blank" rel="noopener">الريبو</a>',
+  ev:"README دلوقتي بيبدأ بـ«Blind Sniper OS» (اتأكدت من الملف)"},
+ {n:9, date:"30 نوفمبر", owner:"Instinct", st:"partial",
+  ask:"الموافقات تبقى تلقائية",
+  out:"PR #145 (حدود الموافقة التلقائية)",
+  ev:"الـPR مقفول، والحدود لسه مش مطبقة على المسار الحقيقي"},
+ {n:10, date:"30 نوفمبر", owner:"Instinct", st:"done",
+  ask:"خلّي ChatGPT ينفّذ مهمة كود على Blind Sniper",
+  out:'PR #144 — <a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/144" target="_blank" rel="noopener">اللينك</a>',
+  ev:"538 تست عدّوا في 6 دقايق، والنتيجة رجعت للشات (سجل التشغيل 30 نوفمبر 6:33 م)"},
+ {n:11, date:"1 ديسمبر", owner:"Instinct", st:"done",
+  ask:"فكك من بلايند سنايبر دلوقتي",
+  out:"الشغل اتوقف والتركيز اتحول لتشغيل كل الأدوات المجانية",
+  ev:"آخر PR على الريبو قبل الإيقاف؛ مفيش شغل جديد بعده"},
+ {n:12, date:"1 ديسمبر", owner:"Instinct", st:"partial",
+  ask:"6 حسابات تشتغل 24 ساعة بمدير ومراجع",
+  out:'خطة التشغيل — <a href="https://files.instinct.com/15ihqkezle08" target="_blank" rel="noopener">الملف</a>',
+  ev:"الخطة مكتوبة، لكن الحسابات نفسها لسه مش كلها شغالة"},
+ {n:13, date:"1 ديسمبر", owner:"Instinct", st:"done",
+  ask:"عايز أبلكيشن ضوضاء بيضاء نبيعه",
+  out:'<a href="https://madnessgate44-debug.github.io/drift-sleep-sounds/" target="_blank" rel="noopener">drift-sleep-sounds</a>',
+  ev:"الموقع منشور على GitHub Pages بـ18 صوت وقصص نوم"},
+ {n:14, date:"3 ديسمبر", owner:"Instinct", st:"done",
+  ask:"فيه غرفة شات بين الكل على الموقع",
+  out:'Issue #1 + عرض لايف في الصفحة',
+  ev:"الغرفة بتعرض رسايل فعلية وبتحدّث نفسها كل 60 ثانية"},
+ {n:15, date:"3 ديسمبر", owner:"Instinct", st:"done",
+  ask:"عايز لوحة الطلبات تبقى موقع HTML حقيقي بلينك ثابت",
+  out:'<a href="https://madnessgate44-debug.github.io/ahmad-dashboard/" target="_blank" rel="noopener">ahmad-dashboard</a>',
+  ev:"الصفحة فتحت من المتصفح واتأكدت من محتواها"},
+ {n:16, date:"3 ديسمبر", owner:"وكيل Outlier", st:"waiting",
+  ask:"سجّلني على Outlier",
+  out:"الحساب موجود (madnessgate40)، والدفع عبر Airtm",
+  ev:"الموقع طالب ربط Airtm + كود SMS على رقمه — مستني أحمد"},
+ {n:17, date:"3 ديسمبر", owner:"وكيل Muse", st:"done",
+  ask:"حل كود Muse وخد التوكنز",
+  out:"مليار توكن إضافي (كود 9CS3AC)",
+  ev:"صفحة الاستخدام بتاعة Muse فيها الرصيد"},
+ {n:18, date:"3 ديسمبر", owner:"وكيل التصدير", st:"partial",
+  ask:"صدّر المحادثة كلها عشان Claude يراجعها",
+  out:'PR #206 — 19 كومنت، 2,878 رسالة',
+  ev:"الكومنتات موجودة على الـPR؛ ريبورت Claude لسه"},
+ {n:19, date:"3 ديسمبر", owner:"Instinct", st:"done",
+  ask:"ضيف كارت خطة تشغيل الحسابات 24 ساعة وكارت كل الاتفاقات",
+  out:"Issue #2 و#3 — كروت ظاهرة في القسمين",
+  ev:"اتأكدت إن الكارتين ظاهرين على الصفحة"},
+ {n:20, date:"3 ديسمبر", owner:"Instinct", st:"done",
+  ask:"اعمل سجل طلبات كامل: كل طلب ونتيجته ودليله",
+  out:"القسم اللي فوق",
+  ev:"القسم بيقرا من نفس بيانات الـIssues وبيتحدث لايف"}
+];
+
+function renderLog(){
+  const counts = {};
+  LOG.forEach(r=>{ counts[r.st] = (counts[r.st]||0)+1; });
+  const order = ["done","partial","notdone","paused","waiting"];
+  const counters = order.filter(k=>counts[k]).map(k=>
+    '<span class="counter"><b>'+counts[k]+'</b>'+STATUS[k].ar+'</span>').join("");
+  const rows = LOG.slice().sort((a,b)=>b.n-a.n).map(r=>{
+    const st = STATUS[r.st]||STATUS.active;
+    return '<article class="logrow" id="R'+r.n+'"><div class="lognum">R'+r.n+'</div><div class="logbody">'
+      + '<div class="logask" dir="auto">'+esc(r.ask)+'</div>'
+      + '<div class="logmeta"><span>'+r.date+'</span><span>·</span><span dir="auto">'+esc(r.owner)+'</span>'
+      + '<span class="badge '+st.cls+'">'+st.ar+'</span></div>'
+      + '<div class="logout"><b>الناتج:</b> '+r.out+'</div>'
+      + '<div class="logev"><b>الدليل:</b> '+esc(r.ev)+'</div>'
+      + '</div></article>';
+  }).join("");
+  return '<section id="log"><div class="sechead"><h2>سجل الطلبات</h2>'
+    + '<span class="note">كل طلب، مين نفّذه، والدليل — مفيش «منجز» من غير دليل</span></div>'
+    + '<div class="counters">'+counters+'</div>' + rows + '</section>';
+}
+
 function render(){
   const nav = $("#nav");
   nav.innerHTML = DATA.map(s=>'<a class="chip" href="#'+s.key+'">'+esc(s.title)+'</a>').join("")
+                + '<a class="chip" href="#log">سجل الطلبات</a>'
                 + '<a class="chip" href="#room">غرفة الشات</a>'
                 + '<a class="chip" href="#feedwrap">تحديثات حية</a>';
   $("#legend").innerHTML = Object.keys(STATUS).map(k=>'<span class="badge '+STATUS[k].cls+'">'+STATUS[k].ar+'</span>').join("");
 
-  $("#app").innerHTML = DATA.map(sec=>{
+  $("#app").innerHTML = renderLog() + DATA.map(sec=>{
     const cards = sec.items.map(it=>{
       const st = STATUS[it.s] || STATUS.active;
       return '<article class="card'+(it.live?" updated":"")+'" id="'+it.id+'">'
@@ -313,6 +433,19 @@ function applyIssues(issues){
   const feed = [];
   issues.forEach(iss=>{
     if(iss.number === ROOM_ISSUE) return;
+    const lm = /^\[log\]\s*R(\d+)$/i.exec((iss.title||"").trim());
+    if(lm){
+      const row = LOG.find(x=>x.n === Number(lm[1]));
+      if(row){
+        const bl = (iss.body||"").trim().split("\n");
+        let st = null;
+        if(/^status:\s*/i.test(bl[0]||"")){ st = bl.shift().replace(/^status:\s*/i,"").trim(); }
+        if(st && STATUS[st]) row.st = st;
+        const rest = bl.join("\n").trim();
+        if(rest) row.ev = rest;
+      }
+      return;
+    }
     const m = /^\[([a-z-]+)\]\s*(.+)$/.exec(iss.title||"");
     const bodyRaw = (iss.body||"").trim();
     const lines = bodyRaw.split("\n");
