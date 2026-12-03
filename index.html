@@ -96,6 +96,22 @@
   .logmeta .badge{font-size:11px}
   .logout,.logev{margin-top:7px;font-size:13px;color:#cfdaf2;word-break:break-word}
   .logout b,.logev b{color:var(--dim2);font-weight:600}
+  /* live status */
+  .livewrap{display:grid;gap:10px}
+  .agent{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+  .agent .who2{flex:1;min-width:0}
+  .agent .nm{font-size:14.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .agent .doing{font-size:13.5px;color:#cfdaf2;margin-top:3px}
+  .agent .meta2{font-size:11.5px;color:var(--dim2);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .flow{margin-top:14px;background:linear-gradient(180deg,#16203c,#121a30);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .fstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .fbox{background:#1b2643;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13.5px;font-weight:600}
+  .fbox.a{border-color:#2f5c94;background:#1d3a5f}
+  .fbox.b{border-color:#3f5b8f}
+  .farrow{color:#5c7099;font-size:18px}
+  .fagents{display:flex;gap:6px;flex-wrap:wrap}
+  .fagents span{background:#0e1730;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:#c3d3ef}
+  .fdown{text-align:center;color:#5c7099;font-size:18px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -375,6 +391,50 @@ const LOG = [
   ev:"القسم بيقرا من نفس بيانات الـIssues وبيتحدث لايف"}
 ];
 
+
+/* ---------- live status ---------- */
+const LIVE = [
+ {id:"main",  name:"main — أنا", doing:"بوّزع الشغل وبرد على أحمد", st:"active", deliver:"قرارات وتقارير", to:"أحمد", upd:"دلوقتي"},
+ {id:"board", name:"Instinct — اللوحة", doing:"بيبني الموقع والغرفة وسجل الطلبات", st:"active", deliver:"الموقع + الغرفة", to:"أحمد", upd:"دلوقتي"},
+ {id:"status-agent", name:"وكيل الحالة", doing:"بيحدّث Issues الحالة كل 15 دقيقة", st:"active", deliver:"بيانات لايف للصفحة", to:"الموقع", upd:"دلوقتي"},
+ {id:"outlier", name:"وكيل Outlier", doing:"بيسجّل Airtm ويربطه بـOutlier", st:"waiting", deliver:"حساب دفع شغال", to:"أحمد", upd:"3 ديسمبر 7:24 ص"},
+ {id:"muse", name:"وكيل Muse", doing:"خلّص كود Muse", st:"done", deliver:"مليار توكن", to:"أحمد", upd:"3 ديسمبر 7:23 ص"},
+ {id:"export", name:"وكيل التصدير", doing:"بيصدّر المحادثة لـClaude", st:"active", deliver:"ريبورت Claude", to:"أحمد", upd:"3 ديسمبر 7:26 ص"},
+ {id:"openhands", name:"OpenHands", doing:"بينفّذ تذاكر الكود", st:"active", deliver:"PRs", to:"main", upd:"1 ديسمبر"},
+ {id:"claude", name:"Claude", doing:"بيراجع الشغل", st:"waiting", deliver:"مراجعات", to:"main", upd:"1 ديسمبر"},
+ {id:"chatgpt", name:"ChatGPT", doing:"بيدير Blind Sniper", st:"paused", deliver:"مهام كود", to:"main", upd:"1 ديسمبر"},
+ {id:"gemini", name:"Gemini", doing:"بيكتب كود الواجهات", st:"waiting", deliver:"تعديلات واجهة", to:"main", upd:"1 ديسمبر"}
+];
+
+function renderLive(){
+  const order = ["active","waiting","paused","done"];
+  const counts = {};
+  LIVE.forEach(a=>{ counts[a.st] = (counts[a.st]||0)+1; });
+  const counters = order.filter(k=>counts[k]).map(k=>
+    '<span class="counter"><b>'+counts[k]+'</b>'+STATUS[k].ar+'</span>').join("");
+  const cards = LIVE.map(a=>{
+    const st = STATUS[a.st]||STATUS.active;
+    return '<article class="agent" id="live-'+a.id+'"><div class="who2">'
+      + '<div class="nm"><span dir="auto">'+esc(a.name)+'</span><span class="badge '+st.cls+'">'+st.ar+'</span></div>'
+      + '<div class="doing" dir="auto">'+esc(a.doing)+'</div>'
+      + '<div class="meta2"><span>هيسلّم: <span dir="auto">'+esc(a.deliver)+'</span></span><span>لمين: <span dir="auto">'+esc(a.to)+'</span></span><span>آخر تحديث: '+esc(a.upd)+'</span></div>'
+      + '</div></article>';
+  }).join("");
+  const flow = '<div class="flow">'
+    + '<div class="fstep"><span class="fbox a">أحمد</span><span class="farrow">←</span><span class="fbox b">main (Instinct)</span></div>'
+    + '<div class="fdown">↓</div>'
+    + '<div class="fstep"><span class="fagents">'
+    + LIVE.filter(a=>a.id!=="main").map(a=>'<span dir="auto">'+esc(a.name)+'</span>').join("")
+    + '</span></div>'
+    + '<div class="fdown">↓</div>'
+    + '<div class="fstep"><span class="fbox">GitHub (ريبوز + PRs)</span><span class="fbox">الموقع</span><span class="fbox">الملفات</span></div>'
+    + '</div>';
+  return '<section id="live"><div class="sechead"><h2>الحالة الحية</h2>'
+    + '<span class="note">مين بيعمل إيه دلوقتي — سطر واحد لكل وكيل</span></div>'
+    + '<div class="counters">'+counters+'</div>'
+    + '<div class="livewrap">'+cards+'</div>' + flow + '</section>';
+}
+
 function renderLog(){
   const counts = {};
   LOG.forEach(r=>{ counts[r.st] = (counts[r.st]||0)+1; });
@@ -399,12 +459,13 @@ function renderLog(){
 function render(){
   const nav = $("#nav");
   nav.innerHTML = DATA.map(s=>'<a class="chip" href="#'+s.key+'">'+esc(s.title)+'</a>').join("")
+                + '<a class="chip" href="#live">الحالة الحية</a>'
                 + '<a class="chip" href="#log">سجل الطلبات</a>'
                 + '<a class="chip" href="#room">غرفة الشات</a>'
                 + '<a class="chip" href="#feedwrap">تحديثات حية</a>';
   $("#legend").innerHTML = Object.keys(STATUS).map(k=>'<span class="badge '+STATUS[k].cls+'">'+STATUS[k].ar+'</span>').join("");
 
-  $("#app").innerHTML = renderLog() + DATA.map(sec=>{
+  $("#app").innerHTML = renderLive() + renderLog() + DATA.map(sec=>{
     const cards = sec.items.map(it=>{
       const st = STATUS[it.s] || STATUS.active;
       return '<article class="card'+(it.live?" updated":"")+'" id="'+it.id+'">'
@@ -474,6 +535,29 @@ function applyIssues(issues){
         if(ev) row.ev = ev;
         row.updated = iss.updated_at;
       }
+      return;
+    }
+
+    /* live status: [live] <agent name> */
+    const lvm = /^\[live\]\s*(.+)$/i.exec((iss.title||"").trim());
+    if(lvm){
+      const nm = lvm[1].trim();
+      const liveId = fieldOf(lines, "id");
+      const doing = fieldOf(lines, "doing");
+      const st = normStatus(fieldOf(lines, "status"));
+      const deliver = fieldOf(lines, "deliver");
+      const to = fieldOf(lines, "to");
+      const upd = fieldOf(lines, "updated");
+      let ag = LIVE.find(x=> (liveId && x.id === liveId) || x.id === nm || x.name.trim() === nm);
+      if(!ag){
+        ag = {id:"live-"+iss.number, name:nm, doing:"", st:"active", deliver:"", to:"", upd:""};
+        LIVE.push(ag);
+      }
+      if(doing) ag.doing = doing;
+      if(st) ag.st = st;
+      if(deliver) ag.deliver = deliver;
+      if(to) ag.to = to;
+      if(upd) ag.upd = upd;
       return;
     }
 
