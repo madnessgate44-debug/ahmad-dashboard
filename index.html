@@ -312,6 +312,7 @@ function setUpdated(iso){
 function applyIssues(issues){
   const feed = [];
   issues.forEach(iss=>{
+    if(iss.number === ROOM_ISSUE) return;
     const m = /^\[([a-z-]+)\]\s*(.+)$/.exec(iss.title||"");
     const bodyRaw = (iss.body||"").trim();
     const lines = bodyRaw.split("\n");
