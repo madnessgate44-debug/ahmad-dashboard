@@ -119,6 +119,13 @@ def main():
         f.write("window.DATA = ")
         json.dump(d, f, ensure_ascii=False)
         f.write(";\n")
+
+    # a fresh query string on the data file so a cached copy never wins
+    idx_path = os.path.join(HERE, "index.html")
+    if os.path.exists(idx_path):
+        idx = open(idx_path, encoding="utf-8").read()
+        idx = re.sub(r'src="data\.js(\?v=[0-9]*)?"', f'src="data.js?v={int(now.timestamp())}"', idx)
+        open(idx_path, "w", encoding="utf-8").write(idx)
     print(f"wrote data.json + data.js — {d['generated_label']}")
 
 
