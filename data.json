@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T07:47:50+02:00",
-  "generated_label": "آخر تحديث ٧:٤٧ ص",
+  "generated_at": "2026-12-05T07:49:38+02:00",
+  "generated_label": "آخر تحديث ٧:٤٩ ص",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -54,7 +54,8 @@
       "live_ok": true,
       "note": "٦ دروس كاملة (علوم، عربي، اجتماعيات ١ و٢، إنجليزي، رياضيات فرنساوي) اتبعتوا، واللي شغال دلوقتي إصلاح حركة نور نفسها.",
       "detail": true,
-      "open_issues": 30
+      "open_issues": 30,
+      "live_state": "ok"
     },
     {
       "id": "blind-sniper",
@@ -66,10 +67,11 @@
       "last_activity": "PR #180 — ٤ ديسمبر · ١١:٣١ م",
       "live": "https://bs-mcp-status.madnessgate44.workers.dev/dashboard",
       "repo": "https://github.com/madnessgate44-debug/Blind-sniper-",
-      "live_ok": false,
+      "live_ok": true,
       "note": "المراقبة والتنفيذ شغالين من كلود، واللوحة نفسها بتقول worker: not_activated. مفيش كودر شغال لوحده لسه.",
       "detail": true,
-      "open_issues": 37
+      "open_issues": 37,
+      "live_state": "ok"
     },
     {
       "id": "drift",
@@ -84,7 +86,8 @@
       "live_ok": true,
       "note": "١٨ صوت + ٧ فصول حكايات عربية، كلها بتتحفظ على التليفون وتشتغل من غير نت.",
       "detail": true,
-      "open_issues": 1
+      "open_issues": 1,
+      "live_state": "ok"
     },
     {
       "id": "law",
@@ -98,7 +101,8 @@
       "repo": "https://github.com/madnessgate44-debug/solo-law-office-probe-x",
       "live_ok": true,
       "note": "نسخة ديمو شغالة. واقف على قرارك: ٩٩ ولا ١٤٩ جنيه في الشهر.",
-      "detail": true
+      "detail": true,
+      "live_state": "ok"
     },
     {
       "id": "smart-farm",
@@ -122,7 +126,7 @@
       "status": "paused",
       "host": "مفيش نشر",
       "runs_on": "—",
-      "last_activity": "PR #2 — ١ ديسمبر · ١:٢٢ م",
+      "last_activity": "آخر دفعة — ٤ ديسمبر · ٢:0٣ م",
       "live": null,
       "repo": "https://github.com/madnessgate44-debug/ADHD-",
       "live_ok": null,
@@ -166,13 +170,14 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "PR #16 — ٣ ديسمبر · ٤:٣٠ م",
+      "last_activity": "آخر دفعة — ٥ ديسمبر · ٧:٤٩ ص",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
       "live_ok": true,
       "note": "البيانات ملف واحد بيتولّد من الريبو واللينكات، والصفحة مش بتعتمد على أي API وقت الفتح.",
       "detail": true,
-      "open_issues": 33
+      "open_issues": 33,
+      "live_state": "ok"
     }
   ],
   "tasks": [
