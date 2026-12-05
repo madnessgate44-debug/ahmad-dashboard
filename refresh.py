@@ -15,7 +15,8 @@ from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data.json")
 CAIRO = timezone(timedelta(hours=2))
-UA = {"User-Agent": "ahmad-dashboard-refresh/1.0", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+      "Accept": "text/html,application/json"}
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 MONTHS = {12: "ديسمبر", 11: "نوفمبر", 10: "أكتوبر", 1: "يناير"}
@@ -34,15 +35,17 @@ def get(url, timeout=15):
 
 
 def check_url(url):
-    """True only if the page really answers."""
+    """ok / auth / bad / unknown. A page behind a sign-in is up, not down."""
     try:
         with get(url) as r:
             body = r.read(4096)
-            return r.status < 400 and len(body) > 0
+            return "ok" if r.status < 400 and len(body) > 0 else "bad"
     except urllib.error.HTTPError as e:
-        return e.code < 400
+        if e.code in (401, 403, 429):
+            return "auth"
+        return "bad"
     except Exception:
-        return False
+        return "unknown"
 
 
 def gh(path):
@@ -66,8 +69,10 @@ def main():
     # 1. every published link is fetched, never assumed
     for app in d.get("apps", []):
         if app.get("live"):
-            app["live_ok"] = check_url(app["live"])
-            print(f"  link {'ok ' if app['live_ok'] else 'BAD'} {app['live']}")
+            state = check_url(app["live"])
+            app["live_state"] = state
+            app["live_ok"] = state in ("ok", "auth")
+            print(f"  link {state:7} {app['live']}")
 
     # 2. every repo: last push + newest pull request
     for app in d.get("apps", []):
@@ -78,18 +83,19 @@ def main():
         owner, name = m.group(1), m.group(2)
         info = gh(f"/repos/{owner}/{name}")
         prs = gh(f"/repos/{owner}/{name}/pulls?state=all&per_page=1&sort=updated&direction=desc")
-        bits = []
+        # newest of: the latest push and the latest pull request
+        best = None
         if prs:
             p = prs[0]
             when = p.get("updated_at") or p.get("created_at")
             if when:
-                dt = datetime.fromisoformat(when.replace("Z", "+00:00"))
-                bits.append(f"PR #{p['number']} — {human(dt)}")
-        if info and info.get("pushed_at") and not bits:
+                best = (datetime.fromisoformat(when.replace("Z", "+00:00")), f"PR #{p['number']} — ")
+        if info and info.get("pushed_at"):
             dt = datetime.fromisoformat(info["pushed_at"].replace("Z", "+00:00"))
-            bits.append(f"آخر دفعة — {human(dt)}")
-        if bits:
-            app["last_activity"] = bits[0]
+            if best is None or dt > best[0]:
+                best = (dt, "آخر دفعة — ")
+        if best:
+            app["last_activity"] = best[1] + human(best[0])
         if info:
             app["open_issues"] = info.get("open_issues_count")
 
