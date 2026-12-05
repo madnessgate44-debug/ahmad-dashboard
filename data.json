@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T07:45:00+02:00",
-  "generated_label": "آخر تحديث ٧:٤٥ ص",
+  "generated_at": "2026-12-05T07:47:50+02:00",
+  "generated_label": "آخر تحديث ٧:٤٧ ص",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -48,12 +48,13 @@
       "status": "active",
       "host": "Vercel",
       "runs_on": "Instinct + Muse + Gemini",
-      "last_activity": "PR #362 — اليوم ٦:٤١ ص",
+      "last_activity": "PR #364 — ٥ ديسمبر · ٧:٤٧ ص",
       "live": "https://amina-nine-sepia.vercel.app",
       "repo": "https://github.com/madnessgate44-debug/Amina",
-      "live_ok": null,
+      "live_ok": true,
       "note": "٦ دروس كاملة (علوم، عربي، اجتماعيات ١ و٢، إنجليزي، رياضيات فرنساوي) اتبعتوا، واللي شغال دلوقتي إصلاح حركة نور نفسها.",
-      "detail": true
+      "detail": true,
+      "open_issues": 30
     },
     {
       "id": "blind-sniper",
@@ -62,12 +63,13 @@
       "status": "claim",
       "host": "Cloudflare Workers (مجاني)",
       "runs_on": "Claude (كونكتور) — ChatGPT لسه مش متثبت",
-      "last_activity": "PR #179 — أمس ١١:١٢ م",
+      "last_activity": "PR #180 — ٤ ديسمبر · ١١:٣١ م",
       "live": "https://bs-mcp-status.madnessgate44.workers.dev/dashboard",
       "repo": "https://github.com/madnessgate44-debug/Blind-sniper-",
-      "live_ok": null,
+      "live_ok": false,
       "note": "المراقبة والتنفيذ شغالين من كلود، واللوحة نفسها بتقول worker: not_activated. مفيش كودر شغال لوحده لسه.",
-      "detail": true
+      "detail": true,
+      "open_issues": 37
     },
     {
       "id": "drift",
@@ -76,12 +78,13 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "مش محتاج تشغيل — ملفات ثابتة",
-      "last_activity": "١ ديسمبر",
+      "last_activity": "آخر دفعة — ١ ديسمبر · ٤:٢٢ م",
       "live": "https://madnessgate44-debug.github.io/drift-sleep-sounds/",
       "repo": "https://github.com/madnessgate44-debug/drift-sleep-sounds",
-      "live_ok": null,
+      "live_ok": true,
       "note": "١٨ صوت + ٧ فصول حكايات عربية، كلها بتتحفظ على التليفون وتشتغل من غير نت.",
-      "detail": true
+      "detail": true,
+      "open_issues": 1
     },
     {
       "id": "law",
@@ -93,7 +96,7 @@
       "last_activity": "٣ ديسمبر",
       "live": "https://solo-law-office-probe-x.vercel.app",
       "repo": "https://github.com/madnessgate44-debug/solo-law-office-probe-x",
-      "live_ok": null,
+      "live_ok": true,
       "note": "نسخة ديمو شغالة. واقف على قرارك: ٩٩ ولا ١٤٩ جنيه في الشهر.",
       "detail": true
     },
@@ -104,12 +107,13 @@
       "status": "paused",
       "host": "مفيش نشر",
       "runs_on": "—",
-      "last_activity": "غير معروف",
+      "last_activity": "PR #7 — ١ ديسمبر · ١:٢١ م",
       "live": null,
       "repo": "https://github.com/madnessgate44-debug/smart-farm",
       "live_ok": null,
       "note": "موقوف بقرارك من ٣ ديسمبر لحد ما تقول نكمل.",
-      "detail": true
+      "detail": true,
+      "open_issues": 2
     },
     {
       "id": "adhd",
@@ -118,12 +122,13 @@
       "status": "paused",
       "host": "مفيش نشر",
       "runs_on": "—",
-      "last_activity": "٢٥ نوفمبر",
+      "last_activity": "PR #2 — ١ ديسمبر · ١:٢٢ م",
       "live": null,
       "repo": "https://github.com/madnessgate44-debug/ADHD-",
       "live_ok": null,
       "note": "مفيش شغل عليه من ٢٥ نوفمبر.",
-      "detail": true
+      "detail": true,
+      "open_issues": 0
     },
     {
       "id": "jahez",
@@ -146,12 +151,13 @@
       "status": "paused",
       "host": "مفيش نشر",
       "runs_on": "—",
-      "last_activity": "١ نوفمبر",
+      "last_activity": "PR #163 — ٢٦ نوفمبر · ٧:١٣ م",
       "live": null,
       "repo": "https://github.com/madnessgate44-debug/Firstborn",
       "live_ok": null,
       "note": "متوقف، ومش داخل خطة الشغل الحالية.",
-      "detail": true
+      "detail": true,
+      "open_issues": 30
     },
     {
       "id": "dashboard",
@@ -160,12 +166,13 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "الآن",
+      "last_activity": "PR #16 — ٣ ديسمبر · ٤:٣٠ م",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
-      "live_ok": null,
+      "live_ok": true,
       "note": "البيانات ملف واحد بيتولّد من الريبو واللينكات، والصفحة مش بتعتمد على أي API وقت الفتح.",
-      "detail": true
+      "detail": true,
+      "open_issues": 33
     }
   ],
   "tasks": [
