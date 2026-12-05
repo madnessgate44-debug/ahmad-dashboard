@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T17:29:03+02:00",
-  "generated_label": "آخر تحديث ٥:٢٩ م",
+  "generated_at": "2026-12-06T01:57:56+02:00",
+  "generated_label": "آخر تحديث ١:٥٧ ص",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -54,7 +54,7 @@
       "live_ok": true,
       "note": "٦ دروس كاملة (علوم، عربي، اجتماعيات ١ و٢، إنجليزي، رياضيات فرنساوي) اتبعتوا، واللي شغال دلوقتي إصلاح حركة نور نفسها.",
       "detail": true,
-      "open_issues": 30,
+      "open_issues": 31,
       "live_state": "ok"
     },
     {
@@ -170,7 +170,7 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "آخر دفعة — ٥ ديسمبر · ٧:٥٢ ص",
+      "last_activity": "آخر دفعة — ٥ ديسمبر · ٥:٢٩ م",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
       "live_ok": true,
