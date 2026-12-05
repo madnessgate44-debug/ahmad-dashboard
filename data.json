@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T07:52:11+02:00",
-  "generated_label": "آخر تحديث ٧:٥٢ ص",
+  "generated_at": "2026-12-05T17:29:03+02:00",
+  "generated_label": "آخر تحديث ٥:٢٩ م",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -48,7 +48,7 @@
       "status": "active",
       "host": "Vercel",
       "runs_on": "Instinct + Muse + Gemini",
-      "last_activity": "PR #364 — ٥ ديسمبر · ٧:٤٧ ص",
+      "last_activity": "PR #382 — ٥ ديسمبر · ٤:0٩ م",
       "live": "https://amina-nine-sepia.vercel.app",
       "repo": "https://github.com/madnessgate44-debug/Amina",
       "live_ok": true,
@@ -170,7 +170,7 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "آخر دفعة — ٥ ديسمبر · ٧:٥١ ص",
+      "last_activity": "آخر دفعة — ٥ ديسمبر · ٧:٥٢ ص",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
       "live_ok": true,
