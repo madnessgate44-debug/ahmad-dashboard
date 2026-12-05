@@ -85,7 +85,8 @@ section{margin-top:30px}
 .app .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px;font-size:12.5px;color:var(--mut)}
 .app .meta i{font-style:normal;color:var(--mut2)}
 .app .note{margin-top:9px;font-size:14px;color:var(--ink2);line-height:1.6}
-.app .go{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:13.5px;font-weight:600;color:var(--orange)}
+.app .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.app .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--orange);background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:8px 12px}
 
 /* badge */
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
@@ -284,7 +285,7 @@ document.getElementById("apps").innerHTML = (D.apps||[]).map(a => `
       <span><i>آخر نشاط:</i> ${a.last_activity||"غير معروف"}</span>
       <span>${a.live?liveIcon(a):"<i>مفيش لينك منشور</i>"}</span>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="acts">
       ${a.live?`<a class="go" href="${a.live}" target="_blank" rel="noopener">افتح التطبيق ←</a>`:""}
       ${a.repo?`<a class="go" href="${a.repo}" target="_blank" rel="noopener" style="color:var(--mut)">الريبو ←</a>`:""}
       ${a.detail?`<a class="go" href="#/a/${a.id}" style="color:var(--mint)">إيه اللي بيحصل جواه ←</a>`:""}
