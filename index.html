@@ -266,9 +266,10 @@ document.getElementById("now").innerHTML = (D.now||[]).map(n => `
 
 /* apps */
 document.getElementById("appcount").textContent = AR((D.apps||[]).length) + " تطبيق";
-const liveIcon = a => a.live_ok === true ? `<span style="color:var(--mint)">الرابط شغال</span>`
-  : a.live_ok === false ? `<span style="color:var(--red)">الرابط مش راجع</span>`
-  : `<span style="color:var(--mut2)">الرابط مش متحقق</span>`;
+const liveIcon = a => a.live_state === "auth" ? `<span style="color:var(--mint)">شغال · بيفتح بتسجيل الدخول</span>`
+  : a.live_ok === true ? `<span style="color:var(--mint)">شغال</span>`
+  : a.live_state === "unknown" || a.live_ok === null ? `<span style="color:var(--mut2)">مش متحقق</span>`
+  : `<span style="color:var(--red)">مش راجع</span>`;
 document.getElementById("apps").innerHTML = (D.apps||[]).map(a => `
   <div class="app">
     <div class="top">
