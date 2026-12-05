@@ -1,723 +1,427 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0D0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>لوحة أحمد — كل حاجة وحالتها</title>
-<meta name="theme-color" content="#0b1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0b1020; --bg2:#121a33; --card:#151e38; --card2:#1a2442;
-    --line:#26324f; --txt:#eef2ff; --dim:#9fb0d0; --dim2:#7c8cb0;
-    --done:#34d399; --active:#60a5fa; --partial:#fbbf24; --paused:#94a3b8;
-    --waiting:#c084fc; --blocked:#f87171; --rule:#22d3ee;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:radial-gradient(1200px 600px at 80% -10%, #1b2a55 0%, transparent 60%),
-               radial-gradient(900px 500px at -10% 10%, #16233f 0%, transparent 55%),
-               var(--bg);
-    color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
-    line-height:1.75; -webkit-font-smoothing:antialiased;
-    padding-bottom:48px;
-  }
-  a{color:#93c5fd;text-decoration:none}
-  a:hover{text-decoration:underline}
-  header{padding:26px 18px 14px;max-width:1080px;margin:0 auto}
-  h1{font-size:24px;font-size:clamp(24px,6vw,34px);margin:0 0 6px;letter-spacing:-.3px}
-  .sub{margin:0;color:var(--dim);font-size:15px}
-  .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;font-size:13px;color:var(--dim2)}
-  .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:inline-flex;gap:7px;align-items:center}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--done);box-shadow:0 0 10px var(--done)}
-  nav{position:sticky;top:0;z-index:9;background:rgba(11,16,32,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .navin{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px}
-  .navin::-webkit-scrollbar{display:none}
-  .chip{white-space:nowrap;font-size:13.5px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
-  .chip:hover{color:var(--txt);text-decoration:none;border-color:#3b4a70}
-  main{max-width:1080px;margin:0 auto;padding:8px 14px 0}
-  section{margin-top:26px;scroll-margin-top:70px}
-  .sechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .sechead h2{font-size:20px;margin:0}
-  .sechead .note{font-size:13px;color:var(--dim2)}
-  .grid{display:grid;gap:12px;grid-template-columns:1fr}
-  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px 15px;position:relative}
-  .card.updated{border-color:#3f5b8f;box-shadow:0 0 0 1px #2b4370 inset}
-  .card .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-  .card h3{font-size:15.5px;margin:0;font-weight:650;line-height:1.5}
-  .badge{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
-  .b-done{color:var(--done);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
-  .b-active{color:var(--active);background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.35)}
-  .b-partial{color:var(--partial);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35)}
-  .b-paused{color:var(--paused);background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.35)}
-  .b-waiting{color:var(--waiting);background:rgba(192,132,252,.12);border-color:rgba(192,132,252,.35)}
-  .b-blocked{color:var(--blocked);background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35)}
-  .b-rule{color:var(--rule);background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.35)}
-  .card p{margin:8px 0 0;font-size:14px;color:#cfdaf2}
-  .card ul{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:#cfdaf2}
-  .card li{margin:3px 0}
-  .card .src{margin-top:10px;font-size:12.5px;color:var(--dim2)}
-  .card .stamp{position:absolute;top:14px;left:14px;font-size:11px;color:var(--dim2)}
-  .summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px;color:#cfdaf2}
-  .summary b{color:#fff}
-  .summary span{background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.35);border-radius:999px;padding:5px 12px}
-  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .legend span{font-size:11.5px;padding:2px 9px;border-radius:999px}
-  #feed .card{background:linear-gradient(180deg,#182444,#141d36)}
-  .empty{color:var(--dim2);font-size:13.5px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px}
-  footer{max-width:1080px;margin:34px auto 0;padding:0 14px;color:var(--dim2);font-size:12.5px}
-  footer code{background:#0e1730;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:#bfd0ee;direction:ltr;display:inline-block}
-  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:26px 0 0}
-  /* room */
-  .roombox{background:linear-gradient(180deg,#16203c,#121a30);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-  .roomhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
-  .roomhead h2{font-size:16.5px;margin:0}
-  .roomhead .live{font-size:11.5px;color:var(--dim2)}
-  #chat{max-height:420px;overflow-y:auto;padding:14px 15px;display:flex;flex-direction:column;gap:12px}
-  .msg{display:flex;gap:9px;align-items:flex-start}
-  .msg img{width:28px;height:28px;border-radius:50%;flex:none;background:#22304f}
-  .msg .bubble{background:#1b2643;border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:86%}
-  .msg .who{font-size:11.5px;color:#8fb3e8;margin-bottom:2px;display:flex;gap:8px;align-items:center}
-  .msg .who .t{color:var(--dim2);font-size:10.5px}
-  .msg .txt{font-size:14px;white-space:pre-wrap;word-break:break-word}
-  .msg.me .bubble{background:#1d3a5f;border-color:#2f5c94}
-  .compose{display:flex;gap:8px;padding:12px 15px;border-top:1px solid var(--line);background:rgba(255,255,255,.02);flex-wrap:wrap}
-  .compose textarea{flex:1;min-width:200px;min-height:44px;max-height:120px;resize:vertical;background:#0e1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
-  .compose button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
-  .hint{font-size:12px;color:var(--dim2);padding:0 15px 12px}
-  /* request log */
-  .counters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-  .counter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--dim);display:flex;gap:8px;align-items:center}
-  .counter b{font-size:16px;color:var(--txt)}
-  .logrow{display:flex;gap:12px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
-  .lognum{flex:none;width:40px;height:40px;border-radius:12px;background:#0e1730;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#9fb0d0;direction:ltr}
-  .logbody{flex:1;min-width:0}
-  .logask{font-size:14.5px;font-weight:600;line-height:1.6}
-  .logmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--dim2)}
-  .logmeta .badge{font-size:11px}
-  .logout,.logev{margin-top:7px;font-size:13px;color:#cfdaf2;word-break:break-word}
-  .logout b,.logev b{color:var(--dim2);font-weight:600}
-  /* live status */
-  .livewrap{display:grid;gap:10px}
-  .agent{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:11px 13px}
-  .agent .who2{flex:1;min-width:0}
-  .agent .nm{font-size:14.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .agent .doing{font-size:13.5px;color:#cfdaf2;margin-top:3px}
-  .agent .meta2{font-size:11.5px;color:var(--dim2);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
-  .flow{margin-top:14px;background:linear-gradient(180deg,#16203c,#121a30);border:1px solid var(--line);border-radius:16px;padding:14px}
-  .fstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .fbox{background:#1b2643;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13.5px;font-weight:600}
-  .fbox.a{border-color:#2f5c94;background:#1d3a5f}
-  .fbox.b{border-color:#3f5b8f}
-  .farrow{color:#5c7099;font-size:18px}
-  .fagents{display:flex;gap:6px;flex-wrap:wrap}
-  .fagents span{background:#0e1730;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:#c3d3ef}
-  .fdown{text-align:center;color:#5c7099;font-size:18px;margin:6px 0}
+:root{
+  --bg:#0F0D0B; --bg2:#141110; --card:#1A1613; --card2:#211C18;
+  --line:#2C2621; --line2:#3A322B;
+  --ink:#F6EFE4; --ink2:#D8CCBC; --mut:#9C9084; --mut2:#786E64;
+  --orange:#FF8A3D; --orange-d:#E8722C;
+  --mint:#5BD6AE; --amber:#F2C14E; --red:#FF6B57; --blue:#7FB2FF; --violet:#B79CFF;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.65;
+  padding-bottom:40px;
+  background-image:radial-gradient(900px 420px at 85% -120px, rgba(255,138,61,.16), transparent 60%),
+                   radial-gradient(700px 400px at 0% 10%, rgba(91,214,174,.06), transparent 60%);
+  background-repeat:no-repeat;
+}
+h1,h2,h3,.disp{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif}
+a{color:var(--orange);text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{position:sticky;top:0;z-index:30;background:rgba(15,13,11,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:720px;margin:0 auto}
+.hd .brand{display:flex;flex-direction:column;line-height:1.2}
+.hd .brand b{font-family:"Alexandria";font-size:19px;letter-spacing:-.2px}
+.hd .brand span{font-size:12.5px;color:var(--mut)}
+.hd .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(91,214,174,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(91,214,174,.45)}70%{box-shadow:0 0 0 7px rgba(91,214,174,0)}100%{box-shadow:0 0 0 0 rgba(91,214,174,0)}}
+
+/* hero */
+.hero{padding:26px 0 8px}
+.hero h1{font-size:31px;line-height:1.25;margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero p{margin:0;color:var(--mut);font-size:15px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-family:"Alexandria";font-size:30px;line-height:1.1;letter-spacing:-1px}
+.stat span{font-size:12.5px;color:var(--mut);display:block;margin-top:2px}
+.stat.a b{color:var(--orange)} .stat.b b{color:var(--mint)} .stat.c b{color:var(--amber)} .stat.d b{color:var(--violet)}
+
+/* section */
+section{margin-top:30px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-h h2{font-size:21px;margin:0;font-weight:700;letter-spacing:-.3px}
+.sec-h span{font-size:13px;color:var(--mut2)}
+.sec-h .line{flex:1;height:1px;background:var(--line)}
+
+/* now */
+.now{display:flex;flex-direction:column;gap:9px}
+.nowcard{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px}
+.nowcard .bar{width:3px;border-radius:3px;background:var(--orange);flex:0 0 3px}
+.nowcard.dim .bar{background:var(--line2)}
+.nowcard .who{font-size:13px;color:var(--orange);font-weight:600;margin-bottom:2px}
+.nowcard.dim .who{color:var(--mut)}
+.nowcard .what{font-size:15.5px;color:var(--ink);line-height:1.6}
+.nowcard .since{font-size:12px;color:var(--mut2);margin-top:5px}
+
+/* apps */
+.apps{display:grid;grid-template-columns:1fr;gap:10px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;display:block;color:inherit}
+.app:active{background:var(--card2)}
+.app .top{display:flex;align-items:flex-start;gap:10px}
+.app .nm{font-family:"Alexandria";font-size:17.5px;font-weight:700;line-height:1.35}
+.app .sub{font-size:12.5px;color:var(--mut);margin-top:1px}
+.app .top .spacer{flex:1}
+.app .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px;font-size:12.5px;color:var(--mut)}
+.app .meta i{font-style:normal;color:var(--mut2)}
+.app .note{margin-top:9px;font-size:14px;color:var(--ink2);line-height:1.6}
+.app .go{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:13.5px;font-weight:600;color:var(--orange)}
+
+/* badge */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.b-done{background:rgba(91,214,174,.12);color:var(--mint);border-color:rgba(91,214,174,.28)}
+.b-sent{background:rgba(127,178,255,.12);color:var(--blue);border-color:rgba(127,178,255,.26)}
+.b-claim{background:rgba(242,193,78,.12);color:var(--amber);border-color:rgba(242,193,78,.26)}
+.b-active{background:rgba(255,138,61,.14);color:var(--orange);border-color:rgba(255,138,61,.3)}
+.b-wait{background:rgba(183,156,255,.12);color:var(--violet);border-color:rgba(183,156,255,.26)}
+.b-pause{background:rgba(120,110,100,.16);color:var(--mut);border-color:var(--line2)}
+.b-rej{background:rgba(255,107,87,.12);color:var(--red);border-color:rgba(255,107,87,.26)}
+
+/* filters */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;-ms-overflow-style:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:8px 14px;font-size:13.5px;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#1A1008;font-weight:700}
+
+/* task list */
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:inherit;width:100%;text-align:right;font-family:inherit;cursor:pointer}
+.task:active{background:var(--card2)}
+.task .num{font-family:"Alexandria";font-size:13px;color:var(--mut2);min-width:26px}
+.task .body{flex:1;min-width:0}
+.task .tt{font-size:15.5px;line-height:1.45;font-weight:500;display:block}
+.task .dt{font-size:12px;color:var(--mut2);margin-top:3px;display:block}
+.task .chev{color:var(--mut2);font-size:18px;flex:0 0 auto}
+
+/* waiting / rejected */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.item .q{font-size:15.5px;line-height:1.6}
+.item .d{font-size:12px;color:var(--mut2);margin-top:4px}
+.item .why{font-size:13.5px;color:var(--ink2);margin-top:6px;padding-right:10px;border-right:2px solid var(--line2)}
+
+/* accounts */
+.accs{display:flex;flex-direction:column;gap:8px}
+.acc{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.acc .n{flex:1;font-size:15px}
+.acc .s{font-size:12.5px;color:var(--mut)}
+
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet.open{display:block}
+.sheet-hd{position:sticky;top:0;background:rgba(15,13,11,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:2}
+.back{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 14px;font-family:inherit;font-size:14px;cursor:pointer}
+.sheet-body{padding:20px 16px 60px;max-width:720px;margin:0 auto}
+.sheet-body h2{font-size:25px;line-height:1.35;margin:6px 0 12px;font-weight:800;letter-spacing:-.4px}
+.metagrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.mg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.mg i{font-style:normal;display:block;font-size:11.5px;color:var(--mut2);margin-bottom:2px}
+.mg b{font-size:14.5px;font-weight:600}
+.sheet-body h3{font-size:15px;color:var(--mut);font-weight:600;margin:22px 0 9px}
+.sheet-body ul{margin:0;padding-right:20px}
+.sheet-body li{margin-bottom:8px;font-size:15.5px;line-height:1.65;color:var(--ink2)}
+.links{display:flex;flex-direction:column;gap:8px}
+.lnk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:13px 15px;color:var(--ink);font-size:14.5px}
+.lnk:active{background:var(--card2)}
+.lnk .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk .ar{color:var(--orange)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:15px;font-family:inherit;font-size:15.5px;font-weight:700;border:1px solid transparent;cursor:pointer;margin-top:10px}
+.btn.p{background:var(--orange);color:#1A1008}
+.btn.s{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.evidence{background:rgba(242,193,78,.07);border:1px solid rgba(242,193,78,.22);border-radius:14px;padding:13px 15px;font-size:14px;color:var(--ink2);line-height:1.65}
+.evidence.none{background:rgba(255,107,87,.06);border-color:rgba(255,107,87,.2)}
+.toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(80px);background:var(--mint);color:#0B1F19;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:99;transition:transform .25s ease;pointer-events:none}
+.toast.on{transform:translateX(50%) translateY(0)}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut2);line-height:1.8}
+footer code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--ink2);direction:ltr;display:inline-block}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>لوحة أحمد</h1>
-  <p class="sub">كل مشروع، وكل اتفاق، وحالته الحقيقية — مش اللي المفروض تكون.</p>
-  <div class="meta">
-    <span class="pill"><span class="dot"></span><span id="updated">آخر تحديث: …</span></span>
-    <a class="pill" id="repolink" href="https://github.com/madnessgate44-debug/ahmad-dashboard">الريبو على GitHub</a>
-    <span class="pill" id="livepill">تحديث حي من الريبو</span>
+  <div class="hd">
+    <div class="brand"><b>لوحة أحمد</b><span>كل حاجة، وحالتها الحقيقية</span></div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot"></span><span id="stamp">…</span></div>
   </div>
-  <div class="summary" id="summary"></div>
-  <div class="legend" id="legend"></div>
 </header>
 
-<nav><div class="navin" id="nav"></div></nav>
-
-<main id="app"></main>
-
-<section id="room">
-  <div class="sechead"><h2>غرفة الشات</h2><span class="note">أحمد + Instinct + كل الوكلاء والأدوات — غرفة واحدة حقيقية</span></div>
-  <div class="roombox">
-    <div class="roomhead"><h2>💬 كل الكلام في مكان واحد</h2><span class="live" id="roomstatus">بيحمّل…</span></div>
-    <div id="chat"><div class="empty">لسه مفيش رسايل.</div></div>
-    <div class="compose">
-      <textarea id="msgbox" placeholder="اكتب رسالتك…"></textarea>
-      <button id="sendbtn">ابعت</button>
-    </div>
-    <div class="hint" id="roomhint">الغرفة حقيقية: الرسايل بتتخزن وبتوصل لكل الوكلاء. أي وكيل أو تطبيق يكتب على <code dir="ltr">ahmad-chat.madnessgate44.workers.dev/messages</code> بالـAPI.</div>
+<main class="wrap">
+  <div class="hero">
+    <h1>اللي شغال، واللي خلص،<br>واللي <em>مستني منك</em>.</h1>
+    <p id="tagline"></p>
   </div>
-</section>
 
+  <div class="stats" id="stats"></div>
 
+  <section>
+    <div class="sec-h"><h2>شغال دلوقتي</h2><div class="line"></div><span id="nowcount"></span></div>
+    <div class="now" id="now"></div>
+  </section>
 
-<section id="feedwrap" hidden>
-  <div class="sechead"><h2>تحديثات حية</h2><span class="note">أي Issue جديد في الريبو بيظهر هنا في نفس اللحظة</span></div>
-  <div class="grid" id="feed"></div>
-</section>
+  <section>
+    <div class="sec-h"><h2>التطبيقات</h2><div class="line"></div><span id="appcount"></span></div>
+    <div class="apps" id="apps"></div>
+  </section>
 
-<div class="divider"></div>
-<footer>
-  <p><strong>إزاي الصفحة بتتحدث:</strong> الكروت دي محفوظة جوه الصفحة نفسها. أي حد عنده صلاحية على الريبو يضيف Issue عنوانه <code>[القسم] اسم الكارت</code> وجسمه أول سطر <code>status: done</code> وبعده النص الجديد — الصفحة بتحل الكارت ده في نفس اللحظة من غير أي نشر جديد. الـIssue اللي مش مطابق لكارت بيظهر في «تحديثات حية».</p>
-  <p>الأقسام: <code>noor</code> · <code>blind-sniper</code> · <code>money</code> · <code>accounts</code> · <code>agreements</code> · <code>tasks</code> — الحالات: <code>done</code> · <code>active</code> · <code>partial</code> · <code>paused</code> · <code>waiting</code> · <code>blocked</code> · <code>rule</code></p>
-</footer>
+  <section>
+    <div class="sec-h"><h2>الطلبات والمهام</h2><div class="line"></div><span>دوس على أي واحدة</span></div>
+    <div class="filters" id="filters"></div>
+    <div class="tasks" id="tasks"></div>
+  </section>
 
+  <section>
+    <div class="sec-h"><h2>مستني منك</h2><div class="line"></div></div>
+    <div class="list" id="waiting"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>اترفض وليه</h2><div class="line"></div></div>
+    <div class="list" id="rejected"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>الحسابات</h2><div class="line"></div><span id="acccount"></span></div>
+    <div class="accs" id="accounts"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-hd">
+    <button class="back" onclick="closeSheet()">→ رجوع</button>
+    <div class="spacer" style="flex:1"></div>
+    <span class="pill" id="sheet-num"></span>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+</div>
+
+<div class="toast" id="toast">اتنسخ</div>
+
+<script src="data.js"></script>
 <script>
-const REPO = "madnessgate44-debug/ahmad-dashboard";
-const BUILT = "2026-12-03T05:34:00Z"; /* build stamp only — never shown as the data time */
+const D = window.DATA || {tasks:[],apps:[],now:[],waiting:[],rejected:[],accounts:[]};
+const AR = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const el = (t,c,h) => { const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
 
 const STATUS = {
-  done:    {ar:"منتهي",   cls:"b-done"},
-  active:  {ar:"شغال",    cls:"b-active"},
-  partial: {ar:"نصه",     cls:"b-partial"},
-  paused:  {ar:"متوقف",   cls:"b-paused"},
-  waiting: {ar:"مستني",   cls:"b-waiting"},
-  blocked: {ar:"مقفول",   cls:"b-blocked"},
-  rule:    {ar:"قاعدة",   cls:"b-rule"}
+  done:    {c:"b-done",   l:"خلص بدليل"},
+  sent:    {c:"b-sent",   l:"اتسلّم في واتساب"},
+  claim:   {c:"b-claim",  l:"اتعمل من غير دليل"},
+  active:  {c:"b-active", l:"شغال"},
+  waiting: {c:"b-wait",   l:"مستني أحمد"},
+  paused:  {c:"b-pause",  l:"موقوف"},
+  rejected:{c:"b-rej",    l:"اترفض"}
 };
+const badge = s => `<span class="badge ${(STATUS[s]||STATUS.claim).c}">${(STATUS[s]||STATUS.claim).l}</span>`;
 
-const DATA = [
-  {key:"noor", title:"مس نور", note:"Mademoiselle Noor — ريبو Amina", items:[
-    {id:"noor-live", t:"النسخة اللي بتفتح دلوقتي", s:"partial",
-     b:"الرابط الحي هو النسخة القديمة: amina-nine-sepia.vercel.app. مفيش نسخة منشورة من الريديزاين لحد دلوقتي.",
-     src:'<a href="https://amina-nine-sepia.vercel.app" target="_blank" rel="noopener">amina-nine-sepia.vercel.app</a> · <a href="https://github.com/madnessgate44-debug/Amina" target="_blank" rel="noopener">ريبو Amina</a>'},
-    {id:"noor-redesign", t:"الريديزاين", s:"blocked",
-     b:"المطلوب: أي صفحة كتاب يلمسها الطفل تتحول لريل متحرك متفاعل. PR #216 اترفض على طول. Figma فيه مسودة storyboard ستاتيك. معمل درس محلي شغال (صح/غلط، وشوش متغيرة، صوت فرنساوي) بس مش منشور.",
-     src:'<a href="https://github.com/madnessgate44-debug/Amina/pull/216" target="_blank" rel="noopener">PR #216</a>'},
-    {id:"noor-blocker", t:"العقبة اللي واقفة", s:"waiting",
-     b:"النشر على GitHub محتاج توكن خاص بريبو Amina (Contents read/write، 7 أيام). اتطلب 29 و30 نوفمبر ولسه مستني رد أحمد."},
-    {id:"noor-curriculum", t:"منهج الترم التاني", s:"blocked",
-     b:"فرنساوي 1 و2 وخط عربي ناقصين لأن كتب المصدر مش متاحة."}
-  ]},
+/* header stamp */
+document.getElementById("stamp").textContent = D.generated_label || "—";
+document.getElementById("tagline").textContent = D.tagline || "";
 
-  {key:"blind-sniper", title:"Blind Sniper", note:"الكوديكس الخاص بأحمد — ريبو Blind-sniper-", items:[
-    {id:"bs-state", t:"الحالة", s:"paused",
-     b:"موقوف بقرار أحمد من 1 ديسمبر 7:56 ص: «فكك من بلايند سنايبر دلوقتي». السبب: تكملة الفجوات كانت بتكلف أكتر من اللي بتوصله، والتركيز اتحول لتشغيل كل الأدوات المجانية.",
-     src:'<a href="https://github.com/madnessgate44-debug/Blind-sniper-" target="_blank" rel="noopener">ريبو Blind-sniper-</a>'},
-    {id:"bs-last", t:"آخر إنجاز مثبت", s:"done",
-     b:"30 نوفمبر 6:33 م: مهمة من ChatGPT 44 عدّلت ملفين، 538 تست عدّوا في 6 دقايق، PR #144 اتعمل درافت، والنتيجة رجعت للشات. M2–M5 مدموجين، وPR #151 (تستات على كل PR) مستني مراجعة Claude.",
-     src:'<a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/144" target="_blank" rel="noopener">PR #144</a> · <a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/151" target="_blank" rel="noopener">PR #151</a>'},
-    {id:"bs-gaps", t:"اللي لسه ناقص", s:"partial",
-     b:"النظامين لسه منفصلين (Worker MCP + Python runtime). مفيش جلسة تفاعلية زي Claude Code. مفيش موديل قوي مجاني. الموافقات التلقائية لسه على الورق (PR #145 مش مدموج)."}
-  ]},
-
-  {key:"money", title:"الفلوس والشغل", note:"كل مسار دخل وحالته", items:[
-    {id:"money-outlier", t:"Outlier", s:"waiting",
-     b:"الحساب موجود وشغال على madnessgate40. الدفع فيه طريقتين بس: Airtm أو PayPal — مفيش كارت خالص. الموقع نفسه بيقول «Payment setup is required to continue tasking». واقفين عند ربط Airtm + كود SMS على رقم أحمد."},
-    {id:"money-airtm", t:"Airtm", s:"active",
-     b:"أحمد معندوش حساب Airtm. المطلوب: إنشاء حساب بجيميل madnessgate40 ورقمه، من غير كارت، وبعدين ربطه بـOutlier. لو طلب تحقق ببطاقة أو سيلفي، الشغل يتوقف ويتقاله بالظبط إيه المطلوب منه."},
-    {id:"money-upwork", t:"Upwork", s:"blocked",
-     b:"تسجيل الدخول بجوجل واقف عند تأكيد رقم الموبايل."},
-    {id:"money-muse", t:"Muse — مليار توكن", s:"done",
-     b:"كود 9CS3AC اتحل 3 ديسمبر 7:22 ص. الرصيد: مليار توكن إضافي، مش بينتهي، فوق الحد الأسبوعي. كود الدعوة بتاعه بقى P4U5GC — أي حد جديد يدخله في أول 48 ساعة، الاتنين ياخدوا مليار."},
-    {id:"money-leads", t:"بدائل الدخل", s:"partial",
-     b:"اللي اتقفل: Upwork (تأكيد موبايل)، وظايف قديمة أو موكلين مش متحققين (مرفوضة). اللي لسه مفتوح: شغل تدريب عربي مصري، وترجمة على خمسات ومستقل."},
-    {id:"money-rule", t:"قاعدة الفلوس", s:"rule",
-     b:"صفر فلوس: مفيش اشتراك مدفوع ومفيش أي حاجة محتاجة كارت. أي حل جديد لازم يكون مجاني بالكامل."}
-  ]},
-
-  {key:"accounts", title:"حسابات وأدوات", note:"اللي شغال واللي واقف", items:[
-    {id:"acc-github", t:"GitHub — madnessgate44-debug", s:"done",
-     b:"متصل، ودخول المتصفح شغال. 25 ريبو. إنشاء PR من الـActions مفتوح في كل الريبوز.",
-     src:'<a href="https://github.com/madnessgate44-debug" target="_blank" rel="noopener">github.com/madnessgate44-debug</a>'},
-    {id:"acc-google", t:"Google", s:"done",
-     b:"madnessgate44 (الرئيسي) و madnessgate40 (التاني) — الاتنين شغالين من المتصفح."},
-    {id:"acc-chatgpt", t:"ChatGPT", s:"partial",
-     b:"44 مخصص لـBlind Sniper وتطبيقات نور الإبداعية، و40 هو حساب أحمد اليومي. الاتنين خطة مجانية."},
-    {id:"acc-claude", t:"Claude", s:"partial",
-     b:"Claude 44 مجاني وشغال، والسلوت الوحيد للكونيكتور فيه Blind Sniper MCP. Claude 40 واقف عند تحقق Anthropic."},
-    {id:"acc-gemini", t:"Gemini", s:"partial",
-     b:"مفتاحين API مجانيين (واحد احتياطي للتاني) + الويب. الكوتة المجانية بتخلص بسرعة وبتوقف الشغل."},
-    {id:"acc-openhands", t:"OpenHands", s:"done",
-     b:"مسجل الدخول من GitHub، وبيشتغل تذكرة ورا تذكرة."},
-    {id:"acc-codex", t:"Codex", s:"partial",
-     b:"مستضاف على Google Cloud Shell. بينام لما الجلسة تقفل، ومفيش استضافة مجانية دايمة لحد دلوقتي."},
-    {id:"acc-hosting", t:"Vercel وCloudflare", s:"done",
-     b:"Vercel للنشر. Cloudflare Workers Free (100 ألف طلب/يوم، 10 مللي ثانية CPU) للـMCP."},
-    {id:"acc-other", t:"Notion وObsidian وMuse وDeepSeek", s:"partial",
-     b:"Notion متصل. Obsidian حساب جديد. Muse شغال بالمليار توكن. DeepSeek الحساب موجود بس الرصيد صفر والـAPI مدفوع."}
-  ]},
-
-  {key:"agreements", title:"الاتفاقات وحالتها", note:"اللي اتقال واتقرر — وساري ولا لأ", items:[
-    {id:"ag-authority", t:"صلاحيات كاملة", s:"active",
-     b:"أحمد (24 نوفمبر): «عندك صلاحيات كاملة تعمل وتبني وتنشر» — من غير موافقة على أي حاجة. سارية."},
-    {id:"ag-nocodes", t:"مفيش أكواد من أحمد", s:"active",
-     b:"مفيش أكواد 6 أرقام ولا تطبيقات أوثنتيكيتور. الموافقة بتيجي من تطبيق GitHub على موبايله."},
-    {id:"ag-nomoney", t:"صفر فلوس", s:"active",
-     b:"مفيش اشتراكات مدفوعة ومفيش كارت. أي مسار جديد لازم يكون مجاني."},
-    {id:"ag-pause-bs", t:"Blind Sniper موقوف", s:"active",
-     b:"من 1 ديسمبر، لحد ما أحمد يرجع الأولوية ليه."},
-    {id:"ag-free24", t:"كل الأدوات المجانية تشتغل 24 ساعة", s:"active",
-     b:"6 حسابات (2 Claude، 2 Gemini، 2 ChatGPT) + Instinct + OpenHands، مدير يوزع الشغل ومراجع لكل تذكرة، وأي كوتة تخلص بديلها جاهز."},
-    {id:"ag-noemail", t:"غرف شات بدل الإيميل", s:"active",
-     b:"أحمد عايز التواصل مع الوكلاء في Discord وجروبات، مش إيميل. طلب CairoCHI اتشطب."},
-    {id:"ag-images", t:"أي صورة معاها لينك", s:"active",
-     b:"لما تتبعت صورة، لازم معاها لينك يفتحه بنفسه من موبايله."},
-    {id:"ag-longform", t:"المادة الطويلة PDF أو HTML", s:"active",
-     b:"المحادثات والخطط الطويلة تتسلم PDF أو صفحة HTML يقراها براحته، مش رسايل متقطعة."},
-    {id:"ag-realjobs", t:"شغل حقيقي بس", s:"active",
-     b:"وظايف من آخر 3 أيام، موكلين متحققين، والبوست لسه مفتوح. مفيش موكلين مش متحققين ولا بوستات قديمة."},
-    {id:"ag-export", t:"تصدير المحادثة والريبورت", s:"partial",
-     b:"2,878 رسالة (23 نوفمبر → 3 ديسمبر) اتحطوا في 19 كومنت على PR #206. الخطوة اللي بعدها: Claude يقراها ويطلع ريبورت بكل طلب وحالته.",
-     src:'<a href="https://github.com/madnessgate44-debug/Amina/pull/206" target="_blank" rel="noopener">PR #206</a>'}
-  ]},
-
-  {key:"tasks", title:"المهام المفتوحة", note:"من قائمة المهام الحقيقية", items:[
-    {id:"tasks-open", t:"مفتوح دلوقتي", s:"active", list:[
-      "مس نور: تنفيذ خطة التطبيق المتفق عليها (متوقفة على توكن Amina)",
-      "مس نور: منهج الترم التاني + خط الكتاب → أنيميشن",
-      "مس نور: مراجع رسم شخصية نور للتسليم",
-      "مس نور: Gemini ينفذ واجهة وتجربة Amina من ملفات الـMD",
-      "مس نور: Muse يشتغل على الأنيميشن والبراندينج",
-      "مس نور: ناس تساعد مجانًا",
-      "تطبيقات: تحويل التطبيقات الناقصة لمنتجات قابلة للبيع",
-      "Drift: تطبيق الضوضاء البيضاء جاهز للبيع",
-      "Blind Sniper: كونيكتورات مستقلة وصلاحيات وكلاء",
-      "Blind Sniper: بيت دائم لـCodex وإعداد شركة السوفتوير",
-      "Blind Sniper: تحكم من ChatGPT وClaude",
-      "Blind Sniper: مراجعة شاملة وتسليم الأدلة (Issue 79)",
-      "أدوات: إصلاح وتشغيل Forge وWatcher وBlind Sniper",
-      "أدوات: خطة 24 ساعة لكل الحسابات المجانية",
-      "أدوات: جرد كل اتفاق وحالته الحقيقية",
-      "أدوات: خطة تسليم السوفتوير ونظام GitHub",
-      "أدوات: حلقة تواصل وتنفيذ مع Claude",
-      "فلوس: مسار دخل صفر مقدم لتمويل المشاريع",
-      "فلوس: وظايف Outlier وUpwork",
-      "فلوس: حساب Airtm مربوط بـOutlier",
-      "معرفة: العقل التاني (GitHub خاص) لشغل Gemini",
-      "معرفة: Obsidian جاهز",
-      "مراجعة: Claude ريبورت كامل عن المحادثة",
-      "اللوحة: تحديث كل 3 ساعات",
-      "اللوحة: الموقع الحي (خلص)",
-      "أغنية: بناء أغنية على فوكال وجيتار أحمد",
-      "أغنية: نصائح لكارم عن المهرجان الحزين",
-      "تطبيق تحكم في الموبايل بمسار مجاني",
-      "Smart Farm: فحصه في AI Studio"
-    ]}
-  ]}
+/* stats */
+const st = D.headline || {};
+const stats = [
+  {k:"active", n:st.active, l:"شغالين دلوقتي", c:"a"},
+  {k:"done",   n:st.done,   l:"خلص بدليل لينك", c:"b"},
+  {k:"claim",  n:st.claim,  l:"اتعمل من غير دليل", c:"c"},
+  {k:"waiting",n:st.waiting,l:"مستني قرار منك", c:"d"}
 ];
+document.getElementById("stats").innerHTML = stats.map(s =>
+  `<div class="stat ${s.c}"><b>${AR(s.n||0)}</b><span>${s.l}</span></div>`).join("");
 
-const $ = s => document.querySelector(s);
-const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+/* now */
+document.getElementById("nowcount").textContent = AR((D.now||[]).length) + " بند";
+document.getElementById("now").innerHTML = (D.now||[]).map(n => `
+  <div class="nowcard ${n.dim?'dim':''}">
+    <div class="bar"></div>
+    <div>
+      <div class="who">${n.who}</div>
+      <div class="what">${n.what}</div>
+      <div class="since">${n.since}</div>
+    </div>
+  </div>`).join("");
 
-function bodyHTML(item){
-  if(item.list) return "<ul>" + item.list.map(x=>"<li dir=\"auto\">"+esc(x)+"</li>").join("") + "</ul>";
-  const parts = (item.b||"").split("\n").filter(Boolean);
-  let out = "", buf = [];
-  const flush = () => { if(buf.length){ out += "<ul>" + buf.map(x=>"<li>"+esc(x)+"</li>").join("") + "</ul>"; buf=[]; } };
-  parts.forEach(line=>{
-    if(line.startsWith("- ")) buf.push(line.slice(2));
-    else { flush(); out += "<p>"+esc(line)+"</p>"; }
-  });
-  flush();
-  return out;
+/* apps */
+document.getElementById("appcount").textContent = AR((D.apps||[]).length) + " تطبيق";
+const liveIcon = a => a.live_ok === true ? `<span style="color:var(--mint)">الرابط شغال</span>`
+  : a.live_ok === false ? `<span style="color:var(--red)">الرابط مش راجع</span>`
+  : `<span style="color:var(--mut2)">الرابط مش متحقق</span>`;
+document.getElementById("apps").innerHTML = (D.apps||[]).map(a => `
+  <div class="app">
+    <div class="top">
+      <div style="flex:1">
+        <div class="nm">${a.name}</div>
+        <div class="sub">${a.sub||""}</div>
+      </div>
+      ${badge(a.status)}
+    </div>
+    ${a.note?`<div class="note">${a.note}</div>`:""}
+    <div class="meta">
+      <span><i>النشر:</i> ${a.host||"—"}</span>
+      <span><i>مين بيشغّله:</i> ${a.runs_on||"غير متحقق"}</span>
+      <span><i>آخر نشاط:</i> ${a.last_activity||"غير معروف"}</span>
+      <span>${a.live?liveIcon(a):"<i>مفيش لينك منشور</i>"}</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${a.live?`<a class="go" href="${a.live}" target="_blank" rel="noopener">افتح التطبيق ←</a>`:""}
+      ${a.repo?`<a class="go" href="${a.repo}" target="_blank" rel="noopener" style="color:var(--mut)">الريبو ←</a>`:""}
+      ${a.detail?`<a class="go" href="#/a/${a.id}" style="color:var(--mint)">إيه اللي بيحصل جواه ←</a>`:""}
+    </div>
+  </div>`).join("");
+
+/* tasks */
+let filter = "all";
+const FL = [["all","الكل"],["done","خلص بدليل"],["sent","اتسلّم في واتساب"],["claim","من غير دليل"],["active","شغال"],["waiting","مستني أحمد"],["paused","موقوف"]];
+document.getElementById("filters").innerHTML = FL.map(([k,l]) =>
+  `<button class="chip ${k==='all'?'on':''}" data-f="${k}">${l}</button>`).join("");
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x===b));
+  renderTasks();
+});
+function renderTasks(){
+  const list = (D.tasks||[]).filter(t => filter==="all" || t.status===filter);
+  document.getElementById("tasks").innerHTML = list.map(t => `
+    <button class="task" onclick="openTask('${t.id}')">
+      <span class="num">${AR(t.n)}</span>
+      <span class="body">
+        <span class="tt">${t.title}</span>
+        <span class="dt">${t.date_label}${t.app_name?" · "+t.app_name:""}</span>
+      </span>
+      ${badge(t.status)}
+      <span class="chev">‹</span>
+    </button>`).join("");
 }
+renderTasks();
 
+/* waiting */
+document.getElementById("waiting").innerHTML = (D.waiting||[]).map(w => `
+  <div class="item"><div class="q">${w.q}</div><div class="d">${w.d||""}</div></div>`).join("");
 
-/* ---------- request log ---------- */
-const LOG = [
- {n:1, date:"24 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"اشتغل كشركة سوفتوير كاملة على تطبيقاتي",
-  out:"5 ريبوز فيها AGENTS.md + BUILD-METHOD + تذاكر",
-  ev:"AGENTS.md موجود فعلاً في Amina وsmart-farm وADHD- (اتأكدت من الملفات نفسها)"},
- {n:2, date:"25 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"نور أهم حاجة، والباقي في الخلفية",
-  out:"PR #215 و#216 في Amina",
-  ev:"PR #216 مرفوض، ومفيش نسخة منشورة من الريديزاين"},
- {n:3, date:"26 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"ابنِ هوية بصرية لكل التطبيقات",
-  out:"Brand bible V0 + صفحات Penpot",
-  ev:"الملف اتسلم، لكن التطبيقات نفسها لسه من غير هوية مطبقة"},
- {n:4, date:"26 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"خلّي Claude وChatGPT يراجعوا شغلك على GitHub",
-  out:"PR #206 لـClaude وIssue #79 لـChatGPT",
-  ev:"ChatGPT رد على Issue 79؛ رد Claude على PR 206 لسه متقطع"},
- {n:5, date:"27 نوفمبر", owner:"Instinct", st:"done",
-  ask:"ورّي ChatGPT شغل نور وهو يكمّل",
-  out:"تسليم على PR #206 (كومنت 7216295800)",
-  ev:"التسليم موجود على الـPR"},
- {n:6, date:"28 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"عايز كوديكس خاص بيا أوصله من ChatGPT",
-  out:"MCP على Cloudflare Workers + PR #144",
-  ev:"أول مهمة كود عدّت من ChatGPT 44 لـBlind Sniper (30 نوفمبر)"},
- {n:7, date:"29 نوفمبر", owner:"Instinct", st:"blocked",
-  ask:"اعمل خطة إنقاذ لتصميم نور",
-  out:"PR #215 (ألوان) وPR #216 (شكل التطبيق)",
-  ev:"#216 اترفض من أحمد على طول — الحالة: ماتعملش بالشكل ده"},
- {n:8, date:"29 نوفمبر", owner:"Instinct", st:"done",
-  ask:"صلّح README بتاع Blind Sniper (كان بيوصف نور)",
-  out:'PR #118 — <a href="https://github.com/madnessgate44-debug/Blind-sniper-" target="_blank" rel="noopener">الريبو</a>',
-  ev:"README دلوقتي بيبدأ بـ«Blind Sniper OS» (اتأكدت من الملف)"},
- {n:9, date:"30 نوفمبر", owner:"Instinct", st:"partial",
-  ask:"الموافقات تبقى تلقائية",
-  out:"PR #145 (حدود الموافقة التلقائية)",
-  ev:"الـPR مقفول، والحدود لسه مش مطبقة على المسار الحقيقي"},
- {n:10, date:"30 نوفمبر", owner:"Instinct", st:"done",
-  ask:"خلّي ChatGPT ينفّذ مهمة كود على Blind Sniper",
-  out:'PR #144 — <a href="https://github.com/madnessgate44-debug/Blind-sniper-/pull/144" target="_blank" rel="noopener">اللينك</a>',
-  ev:"538 تست عدّوا في 6 دقايق، والنتيجة رجعت للشات (سجل التشغيل 30 نوفمبر 6:33 م)"},
- {n:11, date:"1 ديسمبر", owner:"Instinct", st:"done",
-  ask:"فكك من بلايند سنايبر دلوقتي",
-  out:"الشغل اتوقف والتركيز اتحول لتشغيل كل الأدوات المجانية",
-  ev:"آخر PR على الريبو قبل الإيقاف؛ مفيش شغل جديد بعده"},
- {n:12, date:"1 ديسمبر", owner:"Instinct", st:"partial",
-  ask:"6 حسابات تشتغل 24 ساعة بمدير ومراجع",
-  out:'خطة التشغيل — <a href="https://files.instinct.com/15ihqkezle08" target="_blank" rel="noopener">الملف</a>',
-  ev:"الخطة مكتوبة، لكن الحسابات نفسها لسه مش كلها شغالة"},
- {n:13, date:"1 ديسمبر", owner:"Instinct", st:"done",
-  ask:"عايز أبلكيشن ضوضاء بيضاء نبيعه",
-  out:'<a href="https://madnessgate44-debug.github.io/drift-sleep-sounds/" target="_blank" rel="noopener">drift-sleep-sounds</a>',
-  ev:"الموقع منشور على GitHub Pages بـ18 صوت وقصص نوم"},
- {n:14, date:"3 ديسمبر", owner:"Instinct", st:"done",
-  ask:"فيه غرفة شات بين الكل على الموقع",
-  out:'Issue #1 + عرض لايف في الصفحة',
-  ev:"الغرفة بتعرض رسايل فعلية وبتحدّث نفسها كل 60 ثانية"},
- {n:15, date:"3 ديسمبر", owner:"Instinct", st:"done",
-  ask:"عايز لوحة الطلبات تبقى موقع HTML حقيقي بلينك ثابت",
-  out:'<a href="https://madnessgate44-debug.github.io/ahmad-dashboard/" target="_blank" rel="noopener">ahmad-dashboard</a>',
-  ev:"الصفحة فتحت من المتصفح واتأكدت من محتواها"},
- {n:16, date:"3 ديسمبر", owner:"وكيل Outlier", st:"waiting",
-  ask:"سجّلني على Outlier",
-  out:"الحساب موجود (madnessgate40)، والدفع عبر Airtm",
-  ev:"الموقع طالب ربط Airtm + كود SMS على رقمه — مستني أحمد"},
- {n:17, date:"3 ديسمبر", owner:"وكيل Muse", st:"done",
-  ask:"حل كود Muse وخد التوكنز",
-  out:"مليار توكن إضافي (كود 9CS3AC)",
-  ev:"صفحة الاستخدام بتاعة Muse فيها الرصيد"},
- {n:18, date:"3 ديسمبر", owner:"وكيل التصدير", st:"partial",
-  ask:"صدّر المحادثة كلها عشان Claude يراجعها",
-  out:'PR #206 — 19 كومنت، 2,878 رسالة',
-  ev:"الكومنتات موجودة على الـPR؛ ريبورت Claude لسه"},
- {n:19, date:"3 ديسمبر", owner:"Instinct", st:"done",
-  ask:"ضيف كارت خطة تشغيل الحسابات 24 ساعة وكارت كل الاتفاقات",
-  out:"Issue #2 و#3 — كروت ظاهرة في القسمين",
-  ev:"اتأكدت إن الكارتين ظاهرين على الصفحة"},
- {n:20, date:"3 ديسمبر", owner:"Instinct", st:"done",
-  ask:"اعمل سجل طلبات كامل: كل طلب ونتيجته ودليله",
-  out:"القسم اللي فوق",
-  ev:"القسم بيقرا من نفس بيانات الـIssues وبيتحدث لايف"}
-];
+/* rejected */
+document.getElementById("rejected").innerHTML = (D.rejected||[]).map(r => `
+  <div class="item">
+    <div class="q">${r.what}</div>
+    <div class="why">«${r.why}»</div>
+    <div class="d">${r.d||""}</div>
+  </div>`).join("");
 
+/* accounts */
+document.getElementById("acccount").textContent = (D.accounts||[]).length + " حساب";
+document.getElementById("accounts").innerHTML = (D.accounts||[]).map(a => `
+  <div class="acc">
+    <div class="n">${a.name}<div class="s">${a.note||""}</div></div>
+    ${badge(a.status)}
+  </div>`).join("");
 
-/* ---------- live status ---------- */
-const LIVE = [
- {id:"main",  name:"main — أنا", doing:"بوّزع الشغل وبرد على أحمد", st:"active", deliver:"قرارات وتقارير", to:"أحمد", upd:"دلوقتي"},
- {id:"board", name:"Instinct — اللوحة", doing:"بيبني الموقع والغرفة وسجل الطلبات", st:"active", deliver:"الموقع + الغرفة", to:"أحمد", upd:"دلوقتي"},
- {id:"status-agent", name:"وكيل الحالة", doing:"بيحدّث Issues الحالة كل 15 دقيقة", st:"active", deliver:"بيانات لايف للصفحة", to:"الموقع", upd:"دلوقتي"},
- {id:"outlier", name:"وكيل Outlier", doing:"بيسجّل Airtm ويربطه بـOutlier", st:"waiting", deliver:"حساب دفع شغال", to:"أحمد", upd:"3 ديسمبر 7:24 ص"},
- {id:"muse", name:"وكيل Muse", doing:"خلّص كود Muse", st:"done", deliver:"مليار توكن", to:"أحمد", upd:"3 ديسمبر 7:23 ص"},
- {id:"export", name:"وكيل التصدير", doing:"بيصدّر المحادثة لـClaude", st:"active", deliver:"ريبورت Claude", to:"أحمد", upd:"3 ديسمبر 7:26 ص"},
- {id:"openhands", name:"OpenHands", doing:"بينفّذ تذاكر الكود", st:"active", deliver:"PRs", to:"main", upd:"1 ديسمبر"},
- {id:"claude", name:"Claude", doing:"بيراجع الشغل", st:"waiting", deliver:"مراجعات", to:"main", upd:"1 ديسمبر"},
- {id:"chatgpt", name:"ChatGPT", doing:"بيدير Blind Sniper", st:"paused", deliver:"مهام كود", to:"main", upd:"1 ديسمبر"},
- {id:"gemini", name:"Gemini", doing:"بيكتب كود الواجهات", st:"waiting", deliver:"تعديلات واجهة", to:"main", upd:"1 ديسمبر"}
-];
+/* footer */
+document.getElementById("foot").innerHTML = D.footer || "";
 
-function renderLive(){
-  const order = ["active","waiting","paused","done"];
-  const counts = {};
-  LIVE.forEach(a=>{ counts[a.st] = (counts[a.st]||0)+1; });
-  const counters = order.filter(k=>counts[k]).map(k=>
-    '<span class="counter"><b>'+counts[k]+'</b>'+STATUS[k].ar+'</span>').join("");
-  const cards = LIVE.map(a=>{
-    const st = STATUS[a.st]||STATUS.active;
-    return '<article class="agent" id="live-'+a.id+'"><div class="who2">'
-      + '<div class="nm"><span dir="auto">'+esc(a.name)+'</span><span class="badge '+st.cls+'">'+st.ar+'</span></div>'
-      + '<div class="doing" dir="auto">'+esc(a.doing)+'</div>'
-      + '<div class="meta2"><span>هيسلّم: <span dir="auto">'+esc(a.deliver)+'</span></span><span>لمين: <span dir="auto">'+esc(a.to)+'</span></span><span>آخر تحديث: '+esc(a.upd)+'</span></div>'
-      + '</div></article>';
-  }).join("");
-  const flow = '<div class="flow">'
-    + '<div class="fstep"><span class="fbox a">أحمد</span><span class="farrow">←</span><span class="fbox b">main (Instinct)</span></div>'
-    + '<div class="fdown">↓</div>'
-    + '<div class="fstep"><span class="fagents">'
-    + LIVE.filter(a=>a.id!=="main").map(a=>'<span dir="auto">'+esc(a.name)+'</span>').join("")
-    + '</span></div>'
-    + '<div class="fdown">↓</div>'
-    + '<div class="fstep"><span class="fbox">GitHub (ريبوز + PRs)</span><span class="fbox">الموقع</span><span class="fbox">الملفات</span></div>'
-    + '</div>';
-  return '<section id="live"><div class="sechead"><h2>الحالة الحية</h2>'
-    + '<span class="note">مين بيعمل إيه دلوقتي — سطر واحد لكل وكيل</span></div>'
-    + '<div class="counters">'+counters+'</div>'
-    + '<div class="livewrap">'+cards+'</div>' + flow + '</section>';
-}
-
-function renderLog(){
-  const counts = {};
-  LOG.forEach(r=>{ counts[r.st] = (counts[r.st]||0)+1; });
-  const order = ["done","partial","blocked","paused","waiting"];
-  const counters = order.filter(k=>counts[k]).map(k=>
-    '<span class="counter"><b>'+counts[k]+'</b>'+STATUS[k].ar+'</span>').join("");
-  const rows = LOG.slice().sort((a,b)=>b.n-a.n).map(r=>{
-    const st = STATUS[r.st]||STATUS.active;
-    return '<article class="logrow" id="R'+r.n+'"><div class="lognum">R'+r.n+'</div><div class="logbody">'
-      + '<div class="logask" dir="auto">'+esc(r.ask)+'</div>'
-      + '<div class="logmeta"><span>'+r.date+'</span><span>·</span><span dir="auto">'+esc(r.owner)+'</span>'
-      + '<span class="badge '+st.cls+'">'+st.ar+'</span></div>'
-      + '<div class="logout"><b>الناتج:</b> '+r.out+'</div>'
-      + '<div class="logev"><b>الدليل:</b> '+esc(r.ev)+'</div>'
-      + '</div></article>';
-  }).join("");
-  return '<section id="log"><div class="sechead"><h2>سجل الطلبات</h2>'
-    + '<span class="note">كل طلب، مين نفّذه، والدليل — مفيش «منجز» من غير دليل</span></div>'
-    + '<div class="counters">'+counters+'</div>' + rows + '</section>';
-}
-
-function render(){
-  const nav = $("#nav");
-  nav.innerHTML = DATA.map(s=>'<a class="chip" href="#'+s.key+'">'+esc(s.title)+'</a>').join("")
-                + '<a class="chip" href="#live">الحالة الحية</a>'
-                + '<a class="chip" href="#log">سجل الطلبات</a>'
-                + '<a class="chip" href="#room">غرفة الشات</a>'
-                + '<a class="chip" href="#feedwrap">تحديثات حية</a>';
-  $("#legend").innerHTML = Object.keys(STATUS).map(k=>'<span class="badge '+STATUS[k].cls+'">'+STATUS[k].ar+'</span>').join("");
-
-  $("#app").innerHTML = renderLive() + renderLog() + DATA.map(sec=>{
-    const cards = sec.items.map(it=>{
-      const st = STATUS[it.s] || STATUS.active;
-      return '<article class="card'+(it.live?" updated":"")+'" id="'+it.id+'">'
-        + '<div class="top"><h3>'+esc(it.t)+'</h3><span class="badge '+st.cls+'">'+st.ar+'</span></div>'
-        + bodyHTML(it)
-        + (it.src?'<div class="src">'+it.src+'</div>':'')
-        + (it.live && it.updated ? '<div class="stamp">'+fmt(it.updated)+'</div>' : '')
-        + '</article>';
-    }).join("");
-    return '<section id="'+sec.key+'"><div class="sechead"><h2>'+esc(sec.title)+'</h2><span class="note">'+esc(sec.note||"")+'</span></div><div class="grid">'+cards+'</div></section>';
-  }).join("");
-}
-
-function fmt(iso){
-  try{
-    return new Date(iso).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  }catch(e){ return iso; }
-}
-
-function setUpdated(iso){
-  $("#updated").textContent = iso ? ("آخر تحديث: " + fmt(iso)) : "آخر تحديث: —";
-}
-
-function normStatus(s){
-  if(!s) return null;
-  s = String(s).trim().toLowerCase();
-  if(s === "notdone" || s === "not-done" || s === "failed") return "blocked";
-  return STATUS[s] ? s : null;
-}
-
-function fieldOf(lines, key){
-  const i = lines.findIndex(l=> new RegExp("^"+key+":\\s*","i").test(l));
-  if(i < 0) return null;
-  const v = lines[i].replace(new RegExp("^"+key+":\\s*","i"), "").trim();
-  lines.splice(i,1);
-  return v;
-}
-
-function applyIssues(issues){
-  const feed = [];
-  issues.forEach(iss=>{
-    if(iss.number === ROOM_ISSUE) return;
-    const raw = (iss.body||"").trim();
-    const lines = raw ? raw.split("\n") : [];
-
-    /* request log rows: [log] R7 */
-    const lm = /^\[log\]\s*R(\d+)$/i.exec((iss.title||"").trim());
-    if(lm){
-      const n = Number(lm[1]);
-      const st = normStatus(fieldOf(lines, "status"));
-      const ask = fieldOf(lines, "ask");
-      const date = fieldOf(lines, "date");
-      const owner = fieldOf(lines, "owner");
-      const out = fieldOf(lines, "output");
-      const ev = lines.join("\n").trim();
-      let row = LOG.find(x=>x.n === n);
-      if(!row && (ask || ev)){
-        row = {n:n, date:date||"—", owner:owner||"—", ask:ask||"(بدون نص)", out:out||"—", ev:ev||"—", st:"active"};
-        LOG.push(row);
-      }
-      if(row){
-        if(st) row.st = st;
-        if(ask) row.ask = ask;
-        if(date) row.date = date;
-        if(owner) row.owner = owner;
-        if(out) row.out = out;
-        if(ev) row.ev = ev;
-        row.updated = iss.updated_at;
-      }
-      return;
-    }
-
-    /* live status: [live] <agent name> */
-    const lvm = /^\[live\]\s*(.+)$/i.exec((iss.title||"").trim());
-    if(lvm){
-      const nm = lvm[1].trim();
-      const liveId = fieldOf(lines, "id");
-      const doing = fieldOf(lines, "doing");
-      const st = normStatus(fieldOf(lines, "status"));
-      const deliver = fieldOf(lines, "deliver");
-      const to = fieldOf(lines, "to");
-      const upd = fieldOf(lines, "updated");
-      let ag = LIVE.find(x=> (liveId && x.id === liveId) || x.id === nm || x.name.trim() === nm);
-      if(!ag){
-        ag = {id:"live-"+iss.number, name:nm, doing:"", st:"active", deliver:"", to:"", upd:""};
-        LIVE.push(ag);
-      }
-      if(doing) ag.doing = doing;
-      if(st) ag.st = st;
-      if(deliver) ag.deliver = deliver;
-      if(to) ag.to = to;
-      if(upd) ag.upd = upd;
-      return;
-    }
-
-    /* cards: [section] title, optional "id: <cardId>" and "section: <key>" lines */
-    const m = /^\[([a-z-]+)\]\s*(.+)$/.exec((iss.title||"").trim());
-    const status = normStatus(fieldOf(lines, "status"));
-    const cardId = fieldOf(lines, "id");
-    const sectionKey = fieldOf(lines, "section") || (m ? m[1] : null);
-    const title = fieldOf(lines, "title") || (m ? m[2].trim() : (iss.title||"").trim());
-    const text = lines.join("\n").trim();
-
-    let targetSec = sectionKey ? DATA.find(s=>s.key===sectionKey) : null;
-    let matched = null;
-    if(cardId){
-      DATA.forEach(sec=>{
-        const hit = sec.items.find(it=>it.id === cardId);
-        if(hit){ matched = hit; targetSec = sec; }
-      });
-    }
-    if(!matched && targetSec){
-      matched = targetSec.items.find(it=> it.t.trim() === title);
-    }
-    if(!matched && targetSec){
-      matched = {id:"issue-"+iss.number, t:title, s:(status||"active"), b:text, live:true, updated:iss.updated_at};
-      targetSec.items.push(matched);
-    }
-    if(matched){
-      if(status) matched.s = status;
-      if(text){ delete matched.list; matched.b = text; }
-      if(title && !cardId) matched.t = title;
-      matched.live = true;
-      matched.updated = iss.updated_at;
-    } else {
-      feed.push({title:iss.title||"(بدون عنوان)", body:text, state:iss.state, at:iss.updated_at});
-    }
-  });
-  feed.sort((a,b)=> (b.at||"").localeCompare(a.at||""));
-  return feed;
-}
-
-function renderFeed(feed){
-  if(!feed.length){ $("#feedwrap").hidden = true; return; }
-  $("#feedwrap").hidden = false;
-  $("#feed").innerHTML = feed.map(f=>{
-    const st = f.state === "closed" ? STATUS.done : STATUS.active;
-    return '<article class="card"><div class="top"><h3 dir="auto">'+esc(f.title)+'</h3>'
-      + '<span class="badge '+st.cls+'">'+(f.state==="closed"?"تم":"جديد")+'</span></div>'
-      + (f.body?'<p dir="auto">'+esc(f.body).replace(/\n/g,"<br>")+'</p>':'')
-      + '<div class="src">'+fmt(f.at)+'</div></article>';
-  }).join("");
-}
-
-/* ---------- room ---------- */
-const ROOM_API = "https://ahmad-chat.madnessgate44.workers.dev";
-const ROOM_ISSUE = 1;
-const ROOM_NAME = "أحمد";
-
-function renderRoom(list){
-  const box = document.getElementById("chat");
-  if(!list.length){ box.innerHTML = '<div class="empty">لسه مفيش رسايل في الغرفة.</div>'; return; }
-  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = list.map(c=>{
-    const who = c.from || "?";
-    const mine = (who === ROOM_NAME || who === "madnessgate44-debug" || who === "ahmad ashraf");
-    return '<div class="msg'+(mine?" me":"")+'">'
-      + '<div class="bubble"><div class="who"><b dir="auto">'+esc(who)+'</b><span class="t">'+fmt(new Date(c.ts).toISOString())+'</span></div>'
-      + '<div class="txt" dir="auto">'+esc(c.text||"")+'</div></div></div>';
-  }).join("");
-  if(nearBottom) box.scrollTop = box.scrollHeight;
-}
-
-async function ghAll(path){
-  const out = [];
-  for(let page=1; page<=10; page++){
-    const sep = path.indexOf("?") >= 0 ? "&" : "?";
-    const r = await fetch("https://api.github.com/repos/"+REPO+path+sep+"per_page=100&page="+page,
-      {headers:{"Accept":"application/vnd.github+json"}});
-    if(!r.ok) throw r.status;
-    const arr = await r.json();
-    if(!Array.isArray(arr)) break;
-    out.push.apply(out, arr);
-    if(arr.length < 100) break;
-  }
-  return out;
-}
-
-async function loadRoom(){
-  try{
-    const r = await fetch(ROOM_API + "/messages", {cache:"no-store"});
-    if(!r.ok) throw r.status;
-    const data = await r.json();
-    const list = data.messages || [];
-    renderRoom(list);
-    document.getElementById("roomstatus").textContent = list.length ? ("آخر رسالة " + fmt(new Date(list[list.length-1].ts).toISOString())) : "مفيش رسايل";
-  }catch(e){
-    document.getElementById("roomstatus").textContent = "الغرفة مش متاحة دلوقتي";
-  }
-}
-
-async function loadIssues(){
-  try{
-    const issues = await ghAll("/issues?state=all&sort=updated&direction=desc");
-    const feed = applyIssues(issues);
-    render();
-    renderFeed(feed);
-    setUpdated(newest(issues));
-    document.getElementById("livepill").textContent = "تحديث حي — " + issues.length + " عنصر";
-    const act = LIVE.filter(a=>a.st==="active").length;
-    document.getElementById("summary").innerHTML =
-      '<span><b>'+act+'</b> وكيل شغال دلوقتي</span>'
-      + '<span><b>'+LOG.length+'</b> طلب في السجل</span>';
-  }catch(e){
-    document.getElementById("livepill").textContent = "التحديث الحي مش متاح دلوقتي — دي آخر نسخة محفوظة";
-  }
-}
-
-function refreshAll(){ loadRoom(); loadIssues(); }
-
-async function sendMsg(){
-  const box = document.getElementById("msgbox");
-  const t = box.value.trim();
+/* sheet */
+function openTask(id){
+  const t = (D.tasks||[]).find(x => x.id===id);
   if(!t) return;
-  const btn = document.getElementById("sendbtn");
-  const hint = document.getElementById("roomhint");
-  btn.disabled = true;
-  hint.textContent = "بيتبعت…";
-  try{
-    const r = await fetch(ROOM_API + "/messages", {
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body: JSON.stringify({from: ROOM_NAME, role:"owner", text: t})
-    });
-    if(!r.ok) throw r.status;
-    box.value = "";
-    await loadRoom();
-    hint.textContent = "اتبعتت — ظاهرة هنا وفوق عند كل الوكلاء اللي متوصلين بالغرفة.";
-  }catch(e){
-    hint.textContent = "مش عارف أبعت دلوقتي (" + e + ") — جرّب تاني.";
+  location.hash = "#/t/" + id;
+}
+function showApp(a){
+  const rel = (D.tasks||[]).filter(t => t.app_name === a.name);
+  document.getElementById("sheet-num").textContent = "تطبيق";
+  document.getElementById("sheet-body").innerHTML = `
+    <h2>${a.name}</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${badge(a.status)}</div>
+    ${a.note?`<p style="color:var(--ink2);font-size:15.5px">${a.note}</p>`:""}
+    <div class="metagrid">
+      <div class="mg"><i>النشر</i><b>${a.host||"—"}</b></div>
+      <div class="mg"><i>مين بيشغّله</i><b>${a.runs_on||"غير متحقق"}</b></div>
+      <div class="mg"><i>آخر نشاط</i><b>${a.last_activity||"غير معروف"}</b></div>
+      <div class="mg"><i>الرابط</i><b>${a.live_ok===true?"شغال":a.live_ok===false?"مش راجع":"مش متحقق"}</b></div>
+    </div>
+    ${(a.live||a.repo)?`<h3>اللينكات</h3><div class="links">
+      ${a.live?`<a class="lnk" href="${a.live}" target="_blank" rel="noopener"><span class="t">${a.live.replace(/^https?:\/\//,"")}</span><span class="ar">↗</span></a>`:""}
+      ${a.repo?`<a class="lnk" href="${a.repo}" target="_blank" rel="noopener"><span class="t">الريبو</span><span class="ar">↗</span></a>`:""}
+    </div>`:""}
+    <h3>الطلبات اللي جواه (${AR(rel.length)})</h3>
+    <div class="tasks">${rel.map(t=>`<button class="task" onclick="openTask('${t.id}')"><span class="num">${AR(t.n)}</span><span class="body"><span class="tt">${t.title}</span><span class="dt">${t.date_label}</span></span>${badge(t.status)}<span class="chev">‹</span></button>`).join("")}</div>
+    <button class="btn s" onclick="closeSheet()" style="margin-top:16px">رجوع للوحة</button>`;
+  document.getElementById("sheet").classList.add("open");
+  document.getElementById("sheet").scrollTop = 0;
+  window.scrollTo(0,0);
+}
+function closeSheet(){ history.length>1 ? history.back() : (location.hash=""); }
+function showTask(t){
+  document.getElementById("sheet-num").textContent = "#" + AR(t.n);
+  const body = document.getElementById("sheet-body");
+  body.innerHTML = `
+    <h2>${t.title}</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${badge(t.status)}${t.app_name?`<span class="badge b-pause">${t.app_name}</span>`:""}</div>
+    <div class="metagrid">
+      <div class="mg"><i>التاريخ</i><b>${t.date_label}</b></div>
+      <div class="mg"><i>مين عملها</i><b>${t.owner||"—"}</b></div>
+    </div>
+    <h3>اللي اتعمل</h3>
+    <ul>${(t.bullets||[]).map(b=>`<li>${b}</li>`).join("")}</ul>
+    ${(t.links&&t.links.length)?`<h3>اللينكات</h3><div class="links">${t.links.map(l=>
+      `<a class="lnk" href="${l.url}" target="_blank" rel="noopener"><span class="t">${l.label}</span><span class="ar">↗</span></a>`).join("")}</div>`:""}
+    <h3>الإثبات</h3>
+    <div class="evidence ${t.status==='claim'?'none':''}">${t.evidence||"مفيش إثبات متاح."}</div>
+    <button class="btn p" onclick="copyTask('${t.id}')">انسخ التفاصيل وأبعتها في واتساب</button>
+    <button class="btn s" onclick="closeSheet()">رجوع للوحة</button>
+  `;
+  document.getElementById("sheet").classList.add("open");
+  document.getElementById("sheet").scrollTop = 0;
+  window.scrollTo(0,0);
+}
+function hideSheet(){ document.getElementById("sheet").classList.remove("open"); }
+
+function copyTask(id){
+  const t = (D.tasks||[]).find(x=>x.id===id); if(!t) return;
+  const txt = `#${t.n} ${t.title}\n${(STATUS[t.status]||{}).l||""} · ${t.date_label}\n\n` +
+    (t.bullets||[]).map(b=>"• "+b.replace(/<[^>]+>/g,"")).join("\n") +
+    ((t.links&&t.links.length)?"\n\n"+t.links.map(l=>l.label+": "+l.url).join("\n"):"") +
+    `\n\nالإثبات: ${(t.evidence||"مفيش إثبات").replace(/<[^>]+>/g,"")}`;
+  const done = () => { const x=document.getElementById("toast"); x.classList.add("on"); setTimeout(()=>x.classList.remove("on"),1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(fallback); }
+  else fallback();
+  function fallback(){
+    const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ alert("انسخ من هنا:\n\n"+txt); }
+    document.body.removeChild(ta);
   }
-  btn.disabled = false;
 }
 
-function newest(issues){
-  let max = null;
-  issues.forEach(i=>{ if(i.updated_at && (!max || i.updated_at > max)) max = i.updated_at; });
-  return max;
+function route(){
+  const h = location.hash || "";
+  const m = h.match(/^#\/t\/(.+)$/);
+  if(m){ const t=(D.tasks||[]).find(x=>x.id===m[1]); if(t){ showTask(t); return; } }
+  const p = h.match(/^#\/a\/(.+)$/);
+  if(p){ const a=(D.apps||[]).find(x=>x.id===p[1]); if(a){ showApp(a); return; } }
+  hideSheet();
 }
-
-render();
-setUpdated(null);
-document.getElementById("sendbtn").addEventListener("click", sendMsg);
-refreshAll();
-setInterval(refreshAll, 60000);
-setInterval(loadRoom, 5000);
+window.addEventListener("hashchange", route);
+route();
 </script>
 </body>
 </html>
