@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T02:03:45+02:00",
-  "generated_label": "آخر تحديث ٢:0٣ ص",
+  "generated_at": "2026-12-07T15:02:39+02:00",
+  "generated_label": "آخر تحديث ٣:0٢ م",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -48,13 +48,13 @@
       "status": "active",
       "host": "Vercel",
       "runs_on": "Instinct + Muse + Gemini",
-      "last_activity": "PR #436 — ٧ ديسمبر · ١:٥٨ ص",
+      "last_activity": "PR #452 — ٧ ديسمبر · ٣:0٠ م",
       "live": "https://amina-nine-sepia.vercel.app",
       "repo": "https://github.com/madnessgate44-debug/Amina",
       "live_ok": true,
       "note": "٦ دروس كاملة (علوم، عربي، اجتماعيات ١ و٢، إنجليزي، رياضيات فرنساوي) اتبعتوا، واللي شغال دلوقتي إصلاح حركة نور نفسها.",
       "detail": true,
-      "open_issues": 31,
+      "open_issues": 32,
       "live_state": "ok"
     },
     {
@@ -126,7 +126,7 @@
       "status": "paused",
       "host": "مفيش نشر",
       "runs_on": "—",
-      "last_activity": "آخر دفعة — ٤ ديسمبر · ٢:0٣ م",
+      "last_activity": "آخر دفعة — ٧ ديسمبر · ١٢:١٨ م",
       "live": null,
       "repo": "https://github.com/madnessgate44-debug/ADHD-",
       "live_ok": null,
@@ -170,7 +170,7 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "آخر دفعة — ٦ ديسمبر · ٧:٤٦ م",
+      "last_activity": "آخر دفعة — ٧ ديسمبر · ٢:0٣ ص",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
       "live_ok": true,
