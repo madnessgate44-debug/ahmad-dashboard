@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T11:23:05+02:00",
-  "generated_label": "آخر تحديث ١١:٢٣ ص",
+  "generated_at": "2026-12-11T07:44:07+02:00",
+  "generated_label": "آخر تحديث ٧:٤٤ ص",
   "tagline": "كل رقم هنا جاي من الريبو أو من لينك بيتفحص. اللي مش متحقق مكتوب عليه مش متحقق.",
   "headline": {
     "active": 4,
@@ -170,7 +170,7 @@
       "status": "done",
       "host": "GitHub Pages",
       "runs_on": "GitHub Actions — تحديث كل ٣ ساعات",
-      "last_activity": "آخر دفعة — ٩ ديسمبر · ١٠:٣٣ م",
+      "last_activity": "آخر دفعة — ١٠ ديسمبر · ١١:٢٣ ص",
       "live": "https://madnessgate44-debug.github.io/ahmad-dashboard/",
       "repo": "https://github.com/madnessgate44-debug/ahmad-dashboard",
       "live_ok": true,
